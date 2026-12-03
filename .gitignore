@@ -1,0 +1,7 @@
+build/*
+!build/buildinfo.go
+
+logs/*
+
+!*.gitkeep
+!*.gitignore
