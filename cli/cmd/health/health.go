@@ -23,9 +23,11 @@ func (c HealthCommand) Brief() string {
 }
 
 func (c HealthCommand) Usage() string {
-	return `<archive>
+	return "<archive>"
+}
 
-Checks whether or not archive on given file path is healthly.
+func (c HealthCommand) Description() string {
+	return `Checks whether or not archive on given file path is healthly.
 Meaning it can be read.`
 }
 

@@ -25,9 +25,11 @@ func (c VersionCommand) Brief() string {
 }
 
 func (c VersionCommand) Usage() string {
-	return `
+	return ""
+}
 
-Version prints the version the executable has.`
+func (c VersionCommand) Description() string {
+	return `Version prints the version the executable has.`
 }
 
 func (c VersionCommand) Execute() {
@@ -39,5 +41,5 @@ func (c VersionCommand) Execute() {
 		return
 	}
 
-	fmt.Printf("cli-version: %s\ncore-version: %s\n", build.CliVersion, build.CoreVersion)
+	fmt.Printf("cli-version: %s\ncore-version: %s", build.CliVersion, build.CoreVersion)
 }

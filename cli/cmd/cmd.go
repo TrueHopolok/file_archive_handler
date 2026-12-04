@@ -11,9 +11,13 @@ type Command interface {
 	// Used in `fah help`.
 	Brief() string
 
-	// Usage returns full description what this command does.
+	// Usage returns all params used by the command.
 	// Used in `fah help <command>`
 	Usage() string
+
+	// Description returns full description what this command does.
+	// Used in `fah help <command>`
+	Description() string
 
 	// Execute runs the given command
 	Execute()

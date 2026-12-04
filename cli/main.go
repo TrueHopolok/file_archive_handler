@@ -2,6 +2,7 @@ package main
 
 import (
 	"fah/cli/cmdutil"
+	"fmt"
 	"log/slog"
 	"os"
 )
@@ -41,10 +42,11 @@ func main() {
 	// Check if such command exists and execute it
 	command, found := NameToCommand[name]
 	slog.Info("read command", "cmd", name)
+	defer fmt.Printf("\n\n")
 	if !found {
 		slog.Warn("unknown command", "cmd", name)
 		cmdutil.UnknownCommand()
-		os.Exit(0)
+		return
 	}
 	command.Execute()
 }
