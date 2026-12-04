@@ -5,22 +5,39 @@ import (
 	"fah/cli/cmdutil"
 	"fmt"
 	"log/slog"
+	"os"
 )
 
 type VersionCommand struct{}
 
+func (c VersionCommand) Name() string {
+	return "version"
+}
+
+func (c VersionCommand) Aliases() []string {
+	return []string{
+		"version",
+	}
+}
+
+func (c VersionCommand) Brief() string {
+	return "print FAH version"
+}
+
+func (c VersionCommand) Usage() string {
+	return `
+
+Version prints the version the executable has.`
+}
+
 func (c VersionCommand) Execute() {
-	logger := slog.With("cmd", "version")
+	logger := slog.With("cmd", os.Args[1])
 
 	if err := cmdutil.AssertArgsAmount(0); err != nil {
 		logger.Warn("invalid args amount", "err", err)
-		// todo: add invalid arg amount + usage
+		cmdutil.InvalidArgsAmount()
 		return
 	}
 
 	fmt.Printf("cli-version: %s\ncore-version: %s\n", build.CliVersion, build.CoreVersion)
-}
-
-func (c VersionCommand) Usage() string {
-	return ""
 }

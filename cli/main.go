@@ -33,7 +33,7 @@ func main() {
 	}()
 
 	// Read command name
-	name := ""
+	name := "" // default: Welcome command
 	if len(os.Args) > 1 {
 		name = os.Args[1]
 	}
