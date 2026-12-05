@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"sort"
 )
 
 type HelpCommand struct{}
@@ -57,12 +58,23 @@ The commands are:`
 	fmt.Printf(HeaderText)
 
 	longestName := 1
-	for _, name := range OriginalCommandNames {
+	originalCommandNames := []string{}
+	helpOriginalName := HelpCommand{}.Name()
+
+	for _, command := range CommandList {
+		name := command.Name()
+		if name == helpOriginalName { // exclusion
+			continue
+		}
 		if longestName < len(name) {
 			longestName = len(name)
 		}
+		originalCommandNames = append(originalCommandNames, name)
 	}
-	for _, name := range OriginalCommandNames {
+
+	sort.Strings(originalCommandNames)
+
+	for _, name := range originalCommandNames {
 		fmt.Printf("\n\t%-*s  %s", longestName, name, NameToCommand[name].Brief())
 	}
 
@@ -83,7 +95,7 @@ Run "fah help" for command list.`
 
 	name := os.Args[2]
 	command, found := NameToCommand[name]
-	if !found || command.Name() == "help" {
+	if !found || command.Name() == "help" { // exclusion
 		slog.Warn("unknown command", "cmd", name)
 		if len(os.Args) <= 1 {
 			return

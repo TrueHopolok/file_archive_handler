@@ -17,6 +17,7 @@ func (c VersionCommand) Name() string {
 func (c VersionCommand) Aliases() []string {
 	return []string{
 		"version",
+		"ver",
 	}
 }
 

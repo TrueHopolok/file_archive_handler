@@ -21,24 +21,8 @@ var CommandList = []cmd.Command{
 // Filled on init run.
 var NameToCommand = map[string]cmd.Command{}
 
-// OriginalCommandNames stores all original names for each command currently on CommandList.
-// Its alphabetically sorted to be used in help command.
-//
-// Welcome and help commands are ignored in the slice.
-//
-// Filled on init run.
-var OriginalCommandNames = []string{}
-
 func init() {
-	var helpOriginalName = HelpCommand{}.Name()
-
 	for _, command := range CommandList {
-		originalName := command.Name()
-
-		if originalName != helpOriginalName {
-			OriginalCommandNames = append(OriginalCommandNames, originalName)
-		}
-
 		for _, name := range command.Aliases() {
 			if _, collision := NameToCommand[name]; collision {
 				panic("collision happened in cmd list")

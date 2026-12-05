@@ -34,7 +34,7 @@ func main() {
 	}()
 
 	// Read command name
-	name := "" // default: Welcome command
+	name := "" // default: general help command
 	if len(os.Args) > 1 {
 		name = os.Args[1]
 	}
