@@ -2,7 +2,7 @@ package create
 
 import (
 	"fah/cli/cmdutil"
-	"fah/core/archive"
+	"fah/core"
 	"fmt"
 	"log/slog"
 	"os"
@@ -52,7 +52,7 @@ func (c CreateCommand) Execute() {
 		filePath = filePath + "." + DefaultArchiveFileExtension
 	}
 
-	if err := archive.Create(filePath); err != nil {
+	if err := core.Create(filePath); err != nil {
 		logger.Warn("creation failed", "err", err)
 		fmt.Printf("Failed to create an archive.\nerror: %s", err)
 		return

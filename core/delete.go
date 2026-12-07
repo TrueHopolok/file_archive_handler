@@ -1,7 +1,5 @@
 package core
 
-import "fah/core/archive"
-
 /*
 Delete removes given entry from the archive.
 
@@ -13,6 +11,6 @@ Steps:
  5. Append archive with updated `index`.
  6. Update the `header` to point to a new `index`.
 */
-func Delete(archive *archive.Archive, entryName string) error {
+func Delete(archive *Archive, entryName string) error {
 	return nil
 }

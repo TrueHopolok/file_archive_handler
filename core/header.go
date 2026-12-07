@@ -1,4 +1,4 @@
-package archive
+package core
 
 var emptyHeader = []byte{
 	// header - 64 bytes

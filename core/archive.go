@@ -1,7 +1,7 @@
-package archive
+package core
 
 import (
-	"fah/core/archive/index"
+	"fah/core/index"
 	"os"
 )
 
@@ -13,11 +13,12 @@ type Archive struct {
 
 	currentVersion        int64
 	isSecondVersionLoaded bool // is second header the origin of `currentVersion` and `footerOffset`
-	footerOffset          int64
 
 	// Footer values
 
-	index *index.ArchiveIndex
+	footerOffset int64
+	footerSize   int64
+	index        *index.FilesIndex
 }
 
 // Create makes an archive file by given path with empty metadata.

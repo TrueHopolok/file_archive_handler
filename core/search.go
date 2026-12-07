@@ -1,7 +1,6 @@
 package core
 
 import (
-	"fah/core/archive"
 	"io"
 )
 
@@ -17,6 +16,6 @@ Steps:
  3. Perform query expression on `index` to get all satisfying entries.
  4. Write results into the `output`.
 */
-func Search(archive *archive.Archive, output io.Writer, query string) error {
+func Search(archive *Archive, output io.Writer, query string) error {
 	return nil
 }

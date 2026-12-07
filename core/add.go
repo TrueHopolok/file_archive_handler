@@ -1,7 +1,6 @@
 package core
 
 import (
-	"fah/core/archive"
 	"io"
 )
 
@@ -18,6 +17,6 @@ Steps:
  7. Append archive with updated `index`.
  8. Update the `header` to point to a new `index`.
 */
-func Add(archive *archive.Archive, entryFile io.Reader, entryName string) error {
+func Add(archive *Archive, entryFile io.Reader, entryName string) error {
 	return nil
 }
