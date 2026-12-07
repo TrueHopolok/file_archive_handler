@@ -17,7 +17,7 @@ type Archive struct {
 
 	// Footer values
 
-	entriesIndex *index.ArchiveIndex
+	index *index.ArchiveIndex
 }
 
 // Create makes an archive file by given path with empty metadata.
