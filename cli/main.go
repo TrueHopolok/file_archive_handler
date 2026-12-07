@@ -42,7 +42,7 @@ func main() {
 	// Check if such command exists and execute it
 	command, found := NameToCommand[name]
 	slog.Info("read command", "cmd", name)
-	defer fmt.Printf("\n\n")
+	defer fmt.Println()
 	if !found {
 		slog.Warn("unknown command", "cmd", name)
 		cmdutil.UnknownCommand()
