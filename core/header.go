@@ -13,7 +13,7 @@ var emptyHeader = []byte{
 
 func (a *Archive) readHeader() error {
 	output := make([]byte, 64)
-	err := a.read(output, 0)
+	_, err := a.file.ReadAt(output, 0)
 	if err != nil {
 		return err
 	}

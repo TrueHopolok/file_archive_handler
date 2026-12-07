@@ -59,13 +59,3 @@ func Open(archivePath string) (*Archive, error) {
 func (a *Archive) Close() error {
 	return a.file.Close()
 }
-
-func (a *Archive) read(output []byte, offset int64) error {
-	_, err := a.file.ReadAt(output, offset)
-	return err
-}
-
-func (a *Archive) write(data []byte, offset int64) error {
-	_, err := a.file.WriteAt(data, offset)
-	return err
-}
