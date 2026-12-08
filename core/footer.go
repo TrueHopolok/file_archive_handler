@@ -1,5 +1,11 @@
 package core
 
+import "fah/core/index/mapindex"
+
+func (a *Archive) setIndex() {
+	a.index = &mapindex.MapIndex{}
+}
+
 func (a *Archive) readFooter() error {
 	// the same as footer is empty
 	if a.footerOffset == 0 {

@@ -1,16 +1,16 @@
-// You can edit this code!
-// Click here and start typing.
+// Small scipt to run and test some basic features
+
 package main
 
 import (
-	"fah/core/index"
+	"fah/core/index/mapindex"
 	"fmt"
 )
 
 func main() {
-	i := index.FilesIndex{
-		"a": struct{}{},
-		"b": struct{}{},
+	i := mapindex.MapIndex{
+		"a":   mapindex.MapIndexEntry{Pos: 1, Size: 2},
+		"bcd": mapindex.MapIndexEntry{Pos: 20, Size: 30},
 	}
 	fmt.Println(i)
 	raw, err := i.MarshalBinary()

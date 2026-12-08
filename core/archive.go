@@ -18,7 +18,7 @@ type Archive struct {
 
 	footerOffset int64
 	footerSize   int64
-	index        *index.FilesIndex
+	index        index.FilesIndex
 }
 
 // Create makes an archive file by given path with empty metadata.
@@ -45,6 +45,7 @@ func Open(archivePath string) (*Archive, error) {
 		return nil, err
 	}
 	a := &Archive{file: file}
+	a.setIndex()
 	err = a.readHeader()
 	if err != nil {
 		return nil, err
