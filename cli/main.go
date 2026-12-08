@@ -15,7 +15,13 @@ func main() {
 	if err != nil {
 		slog.Error("unable to create log file", "nav", "cli", "path", LogFilePath, "err", err)
 	}
-	defer file.Close()
+	defer func() {
+		if err := file.Close(); err != nil {
+			slog.Error("cli: close error", "err", err)
+			fmt.Printf("Closing file error\nerror: %s", err)
+			os.Exit(0)
+		}
+	}()
 
 	// Set default output channel for logs
 	logger := slog.New(

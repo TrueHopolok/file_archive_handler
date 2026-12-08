@@ -55,7 +55,7 @@ Usage:
 	fah <command> [arguments]
 
 The commands are:`
-	fmt.Printf(HeaderText)
+	fmt.Print(HeaderText)
 
 	longestName := 1
 	originalCommandNames := []string{}
@@ -79,7 +79,7 @@ The commands are:`
 	}
 
 	const FooterText = "\n\nRun \"fah help <command>\" for usage of specific command."
-	fmt.Printf(FooterText)
+	fmt.Print(FooterText)
 }
 
 func executeSpecificHelp() {
