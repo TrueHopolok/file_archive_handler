@@ -2,6 +2,7 @@ package main
 
 import (
 	"fah/cli/cmd"
+	"fah/cli/cmd/add"
 	"fah/cli/cmd/create"
 	"fah/cli/cmd/version"
 )
@@ -14,6 +15,7 @@ var CommandList = []cmd.Command{
 	// Normal commands
 	version.VersionCommand{},
 	create.CreateCommand{},
+	add.AddCommand{},
 }
 
 // NameToCommand is map between all names and aliases to command structure.

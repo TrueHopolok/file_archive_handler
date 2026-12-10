@@ -53,8 +53,12 @@ func (c CreateCommand) Execute() {
 	}
 
 	if err := core.Create(filePath); err != nil {
-		logger.Warn("creation failed", "err", err)
-		fmt.Printf("Failed to create an archive.\nerror: %s", err)
+		if os.IsExist(err) {
+			logger.Warn("creating archive failed", "err", err)
+		} else {
+			logger.Error("creating archive failed", "err", err)
+		}
+		cmdutil.FailedToCreate("archive", err)
 		return
 	}
 

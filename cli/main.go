@@ -9,16 +9,30 @@ import (
 
 const LogFilePath = "logs/cli.log"
 
+const MaxLogFileSize = 1 * 1024 * 1024 // 1 MB
+
 func main() {
+	// Potentially truncate log file if too large
+	info, err := os.Stat(LogFilePath)
+	if err != nil && !os.IsNotExist(err) {
+		slog.Error("getting log file stats failed", "err", err)
+		fmt.Printf("Failed to get log file information.\nerror: %s", err)
+		os.Exit(0)
+	}
+	openingFlags := os.O_APPEND | os.O_CREATE
+	if err == nil && info.Size() > MaxLogFileSize {
+		openingFlags |= os.O_TRUNC
+	}
+
 	// Open file for logs
-	file, err := os.Create(LogFilePath)
+	file, err := os.OpenFile(LogFilePath, openingFlags, 0664)
 	if err != nil {
 		slog.Error("unable to create log file", "nav", "cli", "path", LogFilePath, "err", err)
 	}
 	defer func() {
 		if err := file.Close(); err != nil {
-			slog.Error("cli: close error", "err", err)
-			fmt.Printf("Closing file error\nerror: %s", err)
+			slog.Error("closing log file failed", "err", err)
+			cmdutil.FailedToClose(err)
 			os.Exit(0)
 		}
 	}()
@@ -34,7 +48,7 @@ func main() {
 	// Add panic catcher for logs purposes
 	defer func() {
 		if p := recover(); p != nil {
-			slog.Error("cli: recovered from panic", "panic", p)
+			slog.Error("recovered from panic", "panic", p)
 			os.Exit(0)
 		}
 	}()
