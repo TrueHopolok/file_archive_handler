@@ -27,7 +27,7 @@ Finds and reports entry with <name> if it exists in the archive.
 
 EXTRA: <name> becomes a <substr> that is used for search allowing also a `*` special symbol.
 
-### <archive> extract <name> <outputpath>
+### <archive> extract <name> <output_path>
 
 Finds and extracts entry with <name> if it exists in the archive.
 

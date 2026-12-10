@@ -3,5 +3,7 @@ build/*
 
 logs/*
 
+.vscode
+
 !*.gitkeep
 !*.gitignore

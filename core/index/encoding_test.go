@@ -9,6 +9,6 @@ func BenchmarkEncodingSpeed(b *testing.B) {
 }
 
 // Benchmarks `FilesIndex.MarshalBinary` method of different indexes in memory.
-func BenchmarkEncodingEfficency(b *testing.B) {
+func BenchmarkEncodingEfficiency(b *testing.B) {
 	//
 }

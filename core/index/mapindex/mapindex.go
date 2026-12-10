@@ -20,7 +20,7 @@ func (i *MapIndex) List() []string {
 	return entries
 }
 
-// Search for MapIndex allows searching only for single entry existance
+// Search for MapIndex allows searching only for single entry existence
 func (i *MapIndex) Search(query string) []string {
 	if _, found := (*i)[query]; found {
 		return []string{query}

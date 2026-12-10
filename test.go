@@ -1,4 +1,4 @@
-// Small scipt to run and test some basic features
+// Small script to run and test some basic features
 
 package main
 

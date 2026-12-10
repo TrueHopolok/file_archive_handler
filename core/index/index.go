@@ -6,7 +6,7 @@ type FilesIndex interface {
 	encoding.BinaryMarshaler
 	encoding.BinaryUnmarshaler
 
-	// List retuns a sorted slice of all entries in the index.
+	// List returns a sorted slice of all entries in the index.
 	List() (entries []string)
 
 	// Search returns all entries that satisfy the query.

@@ -16,7 +16,7 @@ var CommandList = []cmd.Command{
 	create.CreateCommand{},
 }
 
-// NameToCommand is map between all names and alliases to command structure.
+// NameToCommand is map between all names and aliases to command structure.
 //
 // Filled on init run.
 var NameToCommand = map[string]cmd.Command{}
