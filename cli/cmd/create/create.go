@@ -52,13 +52,7 @@ func (c CreateCommand) Execute() {
 		filePath = filePath + "." + DefaultArchiveFileExtension
 	}
 
-	if err := core.Create(filePath); err != nil {
-		if os.IsExist(err) {
-			logger.Warn("creating archive failed", "err", err)
-		} else {
-			logger.Error("creating archive failed", "err", err)
-		}
-		cmdutil.FailedToCreate("archive", err)
+	if cmdutil.CheckFileCreate(logger, "archive", core.Create(filePath)) {
 		return
 	}
 

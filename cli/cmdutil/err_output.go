@@ -2,6 +2,7 @@ package cmdutil
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
 )
 
@@ -20,14 +21,45 @@ Run "fah help" for command list.`
 	fmt.Printf(UnknownCommandText, os.Args[1])
 }
 
-func FailedToCreate(argName string, err error) {
-	fmt.Printf("Failed to create an %s.\nerror: %s", argName, err)
+func CheckFileCreate(logger *slog.Logger, fileName string, err error) (fail bool) {
+	if err != nil {
+		if logger == nil {
+			logger = slog.Default()
+		}
+		if os.IsExist(err) {
+			logger.Warn("creating file failed", "file", fileName, "err", err)
+		} else {
+			logger.Error("creating file failed", "file", fileName, "err", err)
+		}
+		fmt.Printf("Failed to create %s.\nerror: %s", fileName, err)
+		return true
+	}
+	return false
 }
 
-func FailedToOpen(argName string, err error) {
-	fmt.Printf("Failed to open an %s.\nerror: %s", argName, err)
+func CheckFileOpen(logger *slog.Logger, fileName string, shouldExist bool, err error) (fail bool) {
+	if err != nil {
+		if logger == nil {
+			logger = slog.Default()
+		}
+		if (shouldExist && os.IsNotExist(err)) || (!shouldExist && os.IsExist(err)) {
+			logger.Warn("opening file failed", "file", fileName, "err", err)
+		} else {
+			logger.Error("opening file failed", "file", fileName, "err", err)
+		}
+		fmt.Printf("Failed to open %s.\nerror: %s", fileName, err)
+		return true
+	}
+	return false
 }
 
-func FailedToClose(err error) {
-	fmt.Printf("Closing file error.\nerror: %s", err)
+func CheckFileClose(logger *slog.Logger, fileName string, err error) {
+	if err != nil {
+		if logger == nil {
+			logger = slog.Default()
+		}
+		logger.Error("closing file failed", "file", fileName, "err", err)
+		fmt.Printf("Failed to close %s.\nerror: %s", fileName, err)
+		os.Exit(0)
+	}
 }

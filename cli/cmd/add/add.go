@@ -45,39 +45,20 @@ func (c AddCommand) Execute() {
 
 	archivePath := os.Args[2]
 	archive, err := core.Open(archivePath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			logger.Warn("opening archive failed", "err", err)
-		} else {
-			logger.Error("opening archive failed", "err", err)
-		}
-		cmdutil.FailedToOpen("archive", err)
+	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
 		return
 	}
 	defer func() {
-		if err := archive.Close(); err != nil {
-			logger.Error("closing archive failed", "err", err)
-			cmdutil.FailedToClose(err)
-			os.Exit(0)
-		}
+		cmdutil.CheckFileClose(logger, "archive", archive.Close())
 	}()
 
 	filePath := os.Args[3]
 	file, err := os.Open(filePath)
-	if err != nil {
-		if os.IsNotExist(err) {
-			logger.Warn("opening entry file failed", "err", err)
-		} else {
-			logger.Error("opening entry file failed", "err", err)
-		}
-		cmdutil.FailedToOpen("entry file", err)
+	if cmdutil.CheckFileOpen(logger, "entry file", true, err) {
+		return
 	}
 	defer func() {
-		if err := file.Close(); err != nil {
-			logger.Error("closing entry file failed", "err", err)
-			cmdutil.FailedToClose(err)
-			os.Exit(0)
-		}
+		cmdutil.CheckFileClose(logger, "entry file", file.Close())
 	}()
 
 	// entryName := os.Args[4]

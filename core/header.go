@@ -1,7 +1,7 @@
 package core
 
 var emptyHeader = []byte{
-	// header - 64 bytes
+	// header - 32 bytes
 	0, 0, 0, 0, 0, 0, 0, 0, // 8 bytes for the first version
 	0, 0, 0, 0, 0, 0, 0, 0, // 8 bytes for the first position
 	0, 0, 0, 0, 0, 0, 0, 0, // 8 bytes for the second version
@@ -12,13 +12,13 @@ var emptyHeader = []byte{
 }
 
 func (a *Archive) readHeader() error {
-	output := make([]byte, 64)
+	output := make([]byte, 32)
 	_, err := a.file.ReadAt(output, 0)
 	if err != nil {
 		return err
 	}
 	values := make([]int64, 4)
-	for i := range 64 {
+	for i := range 32 {
 		values[i/8] = (values[i/8] << 8) | int64(output[i])
 	}
 	a.isSecondVersionLoaded = values[0] < values[2]

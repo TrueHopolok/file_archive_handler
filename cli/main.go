@@ -9,32 +9,28 @@ import (
 
 const LogFilePath = "logs/cli.log"
 
-const MaxLogFileSize = 1 * 1024 * 1024 // 1 MB
+const MaxLogFileSize = 0 // NOTE: currently zero to always have new log file
 
 func main() {
 	// Potentially truncate log file if too large
 	info, err := os.Stat(LogFilePath)
 	if err != nil && !os.IsNotExist(err) {
-		slog.Error("getting log file stats failed", "err", err)
-		fmt.Printf("Failed to get log file information.\nerror: %s", err)
-		os.Exit(0)
+		slog.Error("getting log file stats failed", "file", "log file", "err", err)
+		fmt.Printf("Failed to get log file stats.\nerror: %s", err)
+		return
 	}
-	openingFlags := os.O_APPEND | os.O_CREATE
+	openingFlags := os.O_WRONLY | os.O_APPEND | os.O_CREATE
 	if err == nil && info.Size() > MaxLogFileSize {
 		openingFlags |= os.O_TRUNC
 	}
 
 	// Open file for logs
 	file, err := os.OpenFile(LogFilePath, openingFlags, 0664)
-	if err != nil {
-		slog.Error("unable to create log file", "nav", "cli", "path", LogFilePath, "err", err)
+	if cmdutil.CheckFileCreate(nil, "log file", err) {
+		return
 	}
 	defer func() {
-		if err := file.Close(); err != nil {
-			slog.Error("closing log file failed", "err", err)
-			cmdutil.FailedToClose(err)
-			os.Exit(0)
-		}
+		cmdutil.CheckFileClose(nil, "log file", file.Close())
 	}()
 
 	// Set default output channel for logs
@@ -49,7 +45,7 @@ func main() {
 	defer func() {
 		if p := recover(); p != nil {
 			slog.Error("recovered from panic", "panic", p)
-			os.Exit(0)
+			os.Exit(1)
 		}
 	}()
 
@@ -61,8 +57,11 @@ func main() {
 
 	// Check if such command exists and execute it
 	command, found := NameToCommand[name]
-	slog.Info("read command", "cmd", name)
-	defer fmt.Println()
+	slog.Info("finished reading command", "cmd", name, "args", os.Args[1:])
+	defer func() {
+		slog.Info("finished executing command", "cmd", name, "args", os.Args[1:])
+		fmt.Println()
+	}()
 	if !found {
 		slog.Warn("unknown command", "cmd", name)
 		cmdutil.UnknownCommand()
