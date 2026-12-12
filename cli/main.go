@@ -36,6 +36,13 @@ func main() {
 	// Set default output channel for logs
 	logger := slog.New(
 		slog.NewTextHandler(file, &slog.HandlerOptions{
+			// NOTE: since MaxLogFileSize is zero, time param is useless
+			ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
+				if a.Key == slog.TimeKey && len(groups) == 0 {
+					return slog.Attr{}
+				}
+				return a
+			},
 			Level: slog.LevelDebug,
 		}),
 	)
