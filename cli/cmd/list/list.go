@@ -1,0 +1,59 @@
+package list
+
+import (
+	"fah/cli/cmdutil"
+	"fah/core"
+	"fmt"
+	"log/slog"
+	"os"
+)
+
+type ListCommand struct{}
+
+func (c ListCommand) Name() string {
+	return "list"
+}
+
+func (c ListCommand) Aliases() []string {
+	return []string{
+		"list",
+		"all",
+	}
+}
+
+func (c ListCommand) Brief() string {
+	return "prints all entries in the archive"
+}
+
+func (c ListCommand) Usage() string {
+	return "<archive>"
+}
+
+func (c ListCommand) Description() string {
+	return `Given archive prints all entries that exist in the archive.`
+}
+
+func (c ListCommand) Execute() {
+	logger := slog.With("cmd", os.Args[1])
+
+	if err := cmdutil.AssertArgsAmount(1); err != nil {
+		logger.Warn("invalid args amount", "err", err)
+		cmdutil.InvalidArgsAmount()
+		return
+	}
+
+	archivePath := os.Args[2]
+	archive, err := core.Open(archivePath)
+	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
+		return
+	}
+	defer func() {
+		cmdutil.CheckFileClose(logger, "archive", archive.Close())
+	}()
+
+	if err := core.List(archive, os.Stdout); err != nil {
+		logger.Error("failed list", "err", err)
+		fmt.Printf("Failed to list all.\nerror: %s", err)
+		return
+	}
+}

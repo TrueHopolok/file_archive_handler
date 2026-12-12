@@ -1,6 +1,7 @@
 package core
 
 import (
+	"errors"
 	"io"
 )
 
@@ -18,5 +19,5 @@ Steps:
  8. Update the `header` to point to a new `index`.
 */
 func Add(archive *Archive, entryFile io.Reader, entryName string) error {
-	return nil
+	return errors.New("TODO")
 }

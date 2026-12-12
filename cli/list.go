@@ -4,7 +4,11 @@ import (
 	"fah/cli/cmd"
 	"fah/cli/cmd/add"
 	"fah/cli/cmd/create"
+	"fah/cli/cmd/delete"
+	"fah/cli/cmd/extract"
+	"fah/cli/cmd/list"
 	"fah/cli/cmd/version"
+	"fah/cli/search"
 )
 
 // CommandList is entire list of commands that currently available in the CLI.
@@ -13,9 +17,13 @@ var CommandList = []cmd.Command{
 	HelpCommand{},
 
 	// Normal commands
-	version.VersionCommand{},
-	create.CreateCommand{},
 	add.AddCommand{},
+	create.CreateCommand{},
+	delete.DeleteCommand{},
+	extract.ExtractCommand{},
+	list.ListCommand{},
+	search.SearchCommand{},
+	version.VersionCommand{},
 }
 
 // NameToCommand is map between all names and aliases to command structure.

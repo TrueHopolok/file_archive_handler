@@ -55,6 +55,5 @@ func (c CreateCommand) Execute() {
 	if cmdutil.CheckFileCreate(logger, "archive", core.Create(filePath)) {
 		return
 	}
-
-	fmt.Printf("Successfully created: %s", filePath)
+	fmt.Printf("Successfully created archive: %s", filePath)
 }

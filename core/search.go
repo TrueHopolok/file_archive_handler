@@ -1,6 +1,7 @@
 package core
 
 import (
+	"errors"
 	"io"
 )
 
@@ -17,5 +18,5 @@ Steps:
  4. Write results into the `output`.
 */
 func Search(archive *Archive, output io.Writer, query string) error {
-	return nil
+	return errors.New("TODO") // TODO: implement it in index first
 }

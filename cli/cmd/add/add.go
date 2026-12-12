@@ -3,6 +3,7 @@ package add
 import (
 	"fah/cli/cmdutil"
 	"fah/core"
+	"fmt"
 	"log/slog"
 	"os"
 )
@@ -31,7 +32,9 @@ func (c AddCommand) Usage() string {
 func (c AddCommand) Description() string {
 	return `Given the archive and file paths,
 adds file as entry into the archive with given name
-as entry identifier.`
+as entry identifier.
+
+Insert into <archive> what <file> under which <name>.`
 }
 
 func (c AddCommand) Execute() {
@@ -61,7 +64,16 @@ func (c AddCommand) Execute() {
 		cmdutil.CheckFileClose(logger, "entry file", file.Close())
 	}()
 
-	// entryName := os.Args[4]
-
-	// TODO: finish command and mb add single function for all file opening errors
+	entryName := os.Args[4]
+	if err := core.Add(archive, file, entryName); err != nil {
+		logger.Error("failed insertion", "filePath", file, "entryName", entryName, "err", err)
+		fmt.Printf("Failed insertion.\nerror: %s", err)
+		return
+	}
+	fmt.Printf(
+		"Successfully inserted new entry into archive.\n archive: %s\n file: %s\n entry: %s",
+		archivePath,
+		filePath,
+		entryName,
+	)
 }

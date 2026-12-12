@@ -1,0 +1,78 @@
+package extract
+
+import (
+	"fah/cli/cmdutil"
+	"fah/core"
+	"fmt"
+	"log/slog"
+	"os"
+)
+
+type ExtractCommand struct{}
+
+func (c ExtractCommand) Name() string {
+	return "extract"
+}
+
+func (c ExtractCommand) Aliases() []string {
+	return []string{
+		"extract",
+		"get",
+	}
+}
+
+func (c ExtractCommand) Brief() string {
+	return "extracts given entry into new file"
+}
+
+func (c ExtractCommand) Usage() string {
+	return "<archive> <file> <name>"
+}
+
+func (c ExtractCommand) Description() string {
+	return `Given the archive and entry name extracts the file stored under that entry name.
+The extracted file saved to the given file path.
+
+Extract from <archive> to <file> what <name>.`
+}
+
+func (c ExtractCommand) Execute() {
+	logger := slog.With("cmd", os.Args[1])
+
+	if err := cmdutil.AssertArgsAmount(3); err != nil {
+		logger.Warn("invalid args amount", "err", err)
+		cmdutil.InvalidArgsAmount()
+		return
+	}
+
+	archivePath := os.Args[2]
+	archive, err := core.Open(archivePath)
+	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
+		return
+	}
+	defer func() {
+		cmdutil.CheckFileClose(logger, "archive", archive.Close())
+	}()
+
+	filePath := os.Args[3]
+	file, err := os.OpenFile(filePath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0664)
+	if cmdutil.CheckFileOpen(logger, "output file", true, err) {
+		return
+	}
+	defer func() {
+		cmdutil.CheckFileClose(logger, "output file", file.Close())
+	}()
+
+	entryName := os.Args[4]
+	if err := core.Extract(archive, file, entryName); err != nil {
+		logger.Error("failed extraction", "archive", archivePath, "file", filePath, "name", entryName, "err", err)
+		fmt.Printf("Failed extraction.\nerror: %s", err)
+		return
+	}
+	fmt.Printf(
+		"Successfully extracted entry from the archive.\n archive: %s\n file: %s\n entry: %s",
+		archivePath,
+		filePath,
+		entryName,
+	)
+}
