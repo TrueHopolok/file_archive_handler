@@ -51,7 +51,7 @@ func (c ListCommand) Execute() {
 		cmdutil.CheckFileClose(logger, "archive", archive.Close())
 	}()
 
-	if err := core.List(archive, os.Stdout); err != nil {
+	if _, err := core.List(archive); err != nil {
 		logger.Error("failed list", "err", err)
 		fmt.Printf("Failed to list all.\nerror: %s", err)
 		return

@@ -53,7 +53,7 @@ func (c SearchCommand) Execute() {
 	}()
 
 	query := os.Args[3]
-	if err := core.Search(archive, os.Stdout, query); err != nil {
+	if _, err := core.Search(archive, query); err != nil {
 		logger.Error("failed search", "query", query, "err", err)
 		fmt.Printf("Failed search.\nerror: %s", err)
 		return
