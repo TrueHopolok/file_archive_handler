@@ -31,7 +31,7 @@ func (c DeleteCommand) Usage() string {
 }
 
 func (c DeleteCommand) Description() string {
-	return `Given archive TODO`
+	return `Given archive removes given entry from the archive.`
 }
 
 func (c DeleteCommand) Execute() {
