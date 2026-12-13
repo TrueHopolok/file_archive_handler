@@ -6,14 +6,10 @@ import (
 	"os"
 )
 
-func Compress(input io.Reader, archive io.Writer) error {
+func Compress(input io.Reader, archive io.WriteSeeker) error {
 	inputFile, ok := input.(*os.File)
 	if !ok {
 		return errors.New("input is not a file")
-	}
-	archiveFile, ok := archive.(*os.File)
-	if !ok {
-		return errors.New("archive is not a file")
 	}
 	inputInfo, err := inputFile.Stat()
 	if err != nil {
@@ -23,15 +19,25 @@ func Compress(input io.Reader, archive io.Writer) error {
 	if _, err = inputFile.Read(buf); err != nil {
 		return err
 	}
-	if _, err = archiveFile.Seek(0, io.SeekEnd); err != nil {
+	if _, err = archive.Seek(0, io.SeekEnd); err != nil {
 		return err
 	}
-	if _, err = archiveFile.Write(buf); err != nil {
+	if _, err = archive.Write(buf); err != nil {
 		return err
 	}
 	return nil
 }
 
-func Decompress(output io.Writer, archive io.Writer, offset int64, size int64) error {
-	return errors.New("TODO")
+func Decompress(output io.Writer, archive io.ReadSeeker, offset int64, size int64) error {
+	buf := make([]byte, size)
+	if _, err := archive.Seek(offset, io.SeekStart); err != nil {
+		return err
+	}
+	if _, err := archive.Read(buf); err != nil {
+		return err
+	}
+	if _, err := output.Write(buf); err != nil {
+		return err
+	}
+	return nil
 }

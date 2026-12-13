@@ -1,6 +1,7 @@
 package core
 
 import (
+	"fah/core/pack"
 	"io"
 )
 
@@ -12,10 +13,9 @@ Steps:
  2. Read the `entryBlob`, decompress it and write it into the `output`.
 */
 func (a *Archive) Extract(output io.Writer, entryName string) error {
-	// Check existence
-	if !a.index.Exist(entryName) {
+	pos, size, found := a.index.Extract(entryName)
+	if !found {
 		return ErrorNotFound
 	}
-
-	return ErrorTODO
+	return pack.Decompress(output, a.file, pos, size)
 }
