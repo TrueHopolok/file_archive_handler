@@ -22,8 +22,12 @@ func (i *MapIndex) List() []string {
 
 func (i *MapIndex) Search(query string) []string {
 	entries := i.List()
-	result := []string{}
 	qLen := len(query)
+	if qLen == 0 {
+		return entries
+	}
+
+	result := []string{}
 	for _, entry := range entries {
 		if len(entry) < qLen {
 			continue
