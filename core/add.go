@@ -16,42 +16,39 @@ Steps:
  5. Append archive with updated `index`.
  6. Update the `header` to point to a new `index`.
 */
-func (archive *Archive) Add(entryFile io.Reader, entryName string) error {
+func (a *Archive) Add(entryFile io.Reader, entryName string) error {
 	// Check existence
-	if archive.index.Exist(entryName) {
+	if a.index.Exist(entryName) {
 		return ErrorAlreadyExist
 	}
 
-	// Get entry info and compress it
-	archiveInfo, err := archive.file.Stat()
+	// Get entry info, compress it and append to archive
+	entryPos, err := a.file.Seek(0, io.SeekEnd)
 	if err != nil {
 		return err
 	}
-	entryPos := archiveInfo.Size()
-	entryBlob, err := pack.Compress(entryFile)
+	if err = pack.Compress(entryFile, a.file); err != nil {
+		return err
+	}
+	if err = a.file.Sync(); err != nil {
+		return err
+	}
+	entrySize, err := a.file.Seek(0, io.SeekEnd)
 	if err != nil {
 		return err
 	}
-	entrySize := int64(len(entryBlob))
+	entrySize -= entryPos
 
 	// Update index with new entry
-	if err = archive.index.Add(entryName, entryPos, entrySize); err != nil {
-		return err
-	}
-
-	// Append entry blob
-	if _, err = archive.file.WriteAt(entryBlob, entryPos); err != nil {
-		return err
-	}
-	if err = archive.file.Sync(); err != nil {
+	if err = a.index.Add(entryName, entryPos, entrySize); err != nil {
 		return err
 	}
 
 	// Update footer and header
-	if err = archive.writeFooter(entryPos + entrySize); err != nil {
+	if err = a.writeFooter(); err != nil {
 		return err
 	}
-	if err = archive.writeHeader(); err != nil {
+	if err = a.writeHeader(); err != nil {
 		return err
 	}
 	return nil

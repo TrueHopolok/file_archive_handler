@@ -1,6 +1,7 @@
 package extract
 
 import (
+	"errors"
 	"fah/cli/cmdutil"
 	"fah/core"
 	"fmt"
@@ -53,6 +54,7 @@ func (c ExtractCommand) Execute() {
 	defer func() {
 		cmdutil.CheckFileClose(logger, "archive", archive.Close())
 	}()
+	logger = logger.With("archive", archivePath)
 
 	filePath := os.Args[3]
 	file, err := os.OpenFile(filePath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0664)
@@ -62,10 +64,17 @@ func (c ExtractCommand) Execute() {
 	defer func() {
 		cmdutil.CheckFileClose(logger, "output file", file.Close())
 	}()
+	logger = logger.With("file", filePath)
 
 	entryName := os.Args[4]
-	if err := core.Extract(archive, file, entryName); err != nil {
-		logger.Error("failed extraction", "archive", archivePath, "file", filePath, "name", entryName, "err", err)
+	logger = logger.With("name", entryName)
+
+	if err := archive.Extract(file, entryName); err != nil {
+		if errors.Is(err, core.ErrorNotFound) {
+			logger.Warn("failed extraction", "err", err)
+		} else {
+			logger.Error("failed extraction", "err", err)
+		}
 		fmt.Printf("Failed extraction.\nerror: %s", err)
 		return
 	}

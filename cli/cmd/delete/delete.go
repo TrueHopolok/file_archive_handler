@@ -52,13 +52,16 @@ func (c DeleteCommand) Execute() {
 	defer func() {
 		cmdutil.CheckFileClose(logger, "archive", archive.Close())
 	}()
+	logger = logger.With("archive", archivePath)
 
 	entryName := os.Args[3]
+	logger = logger.With("name", entryName)
+
 	if err := archive.Delete(entryName); err != nil {
 		if errors.Is(err, core.ErrorNotFound) {
-			logger.Warn("failed deletion", "name", entryName, "err", err)
+			logger.Warn("failed deletion", "err", err)
 		} else {
-			logger.Error("failed deletion", "name", entryName, "err", err)
+			logger.Error("failed deletion", "err", err)
 		}
 		fmt.Printf("Failed entry deletion.\nerror: %s", err)
 		return

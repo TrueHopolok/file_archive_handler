@@ -51,11 +51,14 @@ func (c SearchCommand) Execute() {
 	defer func() {
 		cmdutil.CheckFileClose(logger, "archive", archive.Close())
 	}()
+	logger = logger.With("archive", archivePath)
 
 	query := os.Args[3]
+	logger = logger.With("query", query)
+
 	entries, err := archive.Search(query)
 	if err != nil {
-		logger.Error("failed search", "query", query, "err", err)
+		logger.Error("failed search", "err", err)
 		fmt.Printf("Failed search.\nerror: %s", err)
 		return
 	}

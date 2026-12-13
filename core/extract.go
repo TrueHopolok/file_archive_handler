@@ -8,11 +8,14 @@ import (
 Extract returns uncompressed file contents.
 
 Steps:
- 1. Read the `header` to get `index` position.
- 2. Read the `footer` to load `index`.
- 3. Check `entryName` existence in the archive (if does not exist returns an error).
- 4. Read the `entryBlob`, decompress it and write it into the `output`.
+ 1. Check `entryName` existence in the archive (if does not exist returns an error).
+ 2. Read the `entryBlob`, decompress it and write it into the `output`.
 */
-func Extract(archive *Archive, output io.Writer, entryName string) error {
+func (a *Archive) Extract(output io.Writer, entryName string) error {
+	// Check existence
+	if !a.index.Exist(entryName) {
+		return ErrorNotFound
+	}
+
 	return ErrorTODO
 }

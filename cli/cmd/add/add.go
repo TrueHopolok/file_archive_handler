@@ -49,12 +49,13 @@ func (c AddCommand) Execute() {
 
 	archivePath := os.Args[2]
 	archive, err := core.Open(archivePath)
-	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
+	if cmdutil.CheckFileOpen(logger, archivePath, true, err) {
 		return
 	}
 	defer func() {
-		cmdutil.CheckFileClose(logger, "archive", archive.Close())
+		cmdutil.CheckFileClose(logger, archivePath, archive.Close())
 	}()
+	logger = logger.With("archive", archivePath)
 
 	filePath := os.Args[3]
 	file, err := os.Open(filePath)
@@ -64,13 +65,16 @@ func (c AddCommand) Execute() {
 	defer func() {
 		cmdutil.CheckFileClose(logger, "entry file", file.Close())
 	}()
+	logger = logger.With("file", filePath)
 
 	entryName := os.Args[4]
+	logger = logger.With("name", entryName)
+
 	if err := archive.Add(file, entryName); err != nil {
 		if errors.Is(err, core.ErrorAlreadyExist) {
-			logger.Warn("failed insertion", "file", filePath, "name", entryName, "err", err)
+			logger.Warn("failed insertion", "err", err)
 		} else {
-			logger.Error("failed insertion", "file", filePath, "name", entryName, "err", err)
+			logger.Error("failed insertion", "err", err)
 		}
 		fmt.Printf("Failed insertion.\nerror: %s", err)
 		return

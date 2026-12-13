@@ -9,22 +9,22 @@ Steps:
  3. Append archive with updated `index`.
  4. Update the `header` to point to a new `index`.
 */
-func (archive *Archive) Delete(entryName string) error {
+func (a *Archive) Delete(entryName string) error {
 	// Check existence
-	if !archive.index.Exist(entryName) {
+	if !a.index.Exist(entryName) {
 		return ErrorNotFound
 	}
 
 	// Remove entry from index
-	if err := archive.index.Delete(entryName); err != nil {
+	if err := a.index.Delete(entryName); err != nil {
 		return err
 	}
 
 	// Update footer and header
-	if err := archive.writeFooter(archive.footerSize + archive.footerOffset); err != nil {
+	if err := a.writeFooter(); err != nil {
 		return err
 	}
-	if err := archive.writeHeader(); err != nil {
+	if err := a.writeHeader(); err != nil {
 		return err
 	}
 	return nil

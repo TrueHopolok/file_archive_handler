@@ -27,9 +27,9 @@ func CheckFileCreate(logger *slog.Logger, fileName string, err error) (fail bool
 			logger = slog.Default()
 		}
 		if os.IsExist(err) {
-			logger.Warn("creating file failed", "file", fileName, "err", err)
+			logger.Warn("creating file failed", "err", err)
 		} else {
-			logger.Error("creating file failed", "file", fileName, "err", err)
+			logger.Error("creating file failed", "err", err)
 		}
 		fmt.Printf("Failed to create %s.\nerror: %s", fileName, err)
 		return true
@@ -43,9 +43,9 @@ func CheckFileOpen(logger *slog.Logger, fileName string, shouldExist bool, err e
 			logger = slog.Default()
 		}
 		if (shouldExist && os.IsNotExist(err)) || (!shouldExist && os.IsExist(err)) {
-			logger.Warn("opening file failed", "file", fileName, "err", err)
+			logger.Warn("opening file failed", "err", err)
 		} else {
-			logger.Error("opening file failed", "file", fileName, "err", err)
+			logger.Error("opening file failed", "err", err)
 		}
 		fmt.Printf("Failed to open %s.\nerror: %s", fileName, err)
 		return true
@@ -58,7 +58,7 @@ func CheckFileClose(logger *slog.Logger, fileName string, err error) {
 		if logger == nil {
 			logger = slog.Default()
 		}
-		logger.Error("closing file failed", "file", fileName, "err", err)
+		logger.Error("closing file failed", "err", err)
 		fmt.Printf("Failed to close %s.\nerror: %s", fileName, err)
 		os.Exit(0)
 	}

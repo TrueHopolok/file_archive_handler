@@ -1,6 +1,9 @@
 package core
 
-import "fah/core/index/mapindex"
+import (
+	"fah/core/index/mapindex"
+	"io"
+)
 
 func (a *Archive) setIndex() {
 	a.index = &mapindex.MapIndex{}
@@ -19,8 +22,12 @@ func (a *Archive) readFooter() error {
 	return a.index.UnmarshalBinary(buf)
 }
 
-func (a *Archive) writeFooter(offset int64) error {
-	a.footerOffset = offset
+func (a *Archive) writeFooter() error {
+	var err error
+	a.footerOffset, err = a.file.Seek(0, io.SeekEnd)
+	if err != nil {
+		return err
+	}
 
 	// the same as footer is empty
 	if a.footerOffset == 0 {

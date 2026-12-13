@@ -6,9 +6,9 @@ Results are written into output.
 
 Empty query string returns all entries in a list.
 */
-func (archive *Archive) Search(query string) ([]string, error) {
+func (a *Archive) Search(query string) ([]string, error) {
 	if query == "" {
-		return archive.index.List(), nil
+		return a.index.List(), nil
 	}
-	return archive.index.Search(query), ErrorTODO // TODO: implement it in index first
+	return a.index.Search(query), ErrorTODO // TODO: implement it in index first
 }

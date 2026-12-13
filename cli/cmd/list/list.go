@@ -50,6 +50,7 @@ func (c ListCommand) Execute() {
 	defer func() {
 		cmdutil.CheckFileClose(logger, "archive", archive.Close())
 	}()
+	logger = logger.With("archive", archivePath)
 
 	entries, err := archive.List()
 	if err != nil {
