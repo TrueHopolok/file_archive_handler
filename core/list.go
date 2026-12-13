@@ -2,12 +2,7 @@ package core
 
 /*
 List outputs all entries in archive.
-
-Steps:
- 1. Read the `header` to get `index` position.
- 2. Read the `footer` to load `index`.
- 3. Write results into the `output`.
 */
-func List(archive *Archive) ([]string, error) {
-	return nil, ErrorTODO
+func (archive *Archive) List() ([]string, error) {
+	return archive.index.List(), nil
 }

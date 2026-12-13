@@ -53,9 +53,20 @@ func (c SearchCommand) Execute() {
 	}()
 
 	query := os.Args[3]
-	if _, err := core.Search(archive, query); err != nil {
+	entries, err := archive.Search(query)
+	if err != nil {
 		logger.Error("failed search", "query", query, "err", err)
 		fmt.Printf("Failed search.\nerror: %s", err)
 		return
+	}
+
+	if len(entries) == 0 {
+		fmt.Printf("No entries for given query were found in the archive.\narchive: %s\nquery: %s", archivePath, query)
+		return
+	}
+
+	fmt.Printf("Found %d entries for given query in the archive.\narchive: %s\nquery: %s\nentries:", len(entries), archivePath, query)
+	for _, entry := range entries {
+		fmt.Printf("\n %s", entry)
 	}
 }

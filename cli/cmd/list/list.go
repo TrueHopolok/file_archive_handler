@@ -51,9 +51,20 @@ func (c ListCommand) Execute() {
 		cmdutil.CheckFileClose(logger, "archive", archive.Close())
 	}()
 
-	if _, err := core.List(archive); err != nil {
+	entries, err := archive.List()
+	if err != nil {
 		logger.Error("failed list", "err", err)
 		fmt.Printf("Failed to list all.\nerror: %s", err)
 		return
+	}
+
+	if len(entries) == 0 {
+		fmt.Printf("No entries found in the archive.\narchive: %s", archivePath)
+		return
+	}
+
+	fmt.Printf("Found %d entries in the archive.\narchive: %s\nentries:", len(entries), archivePath)
+	for _, entry := range entries {
+		fmt.Printf("\n %s", entry)
 	}
 }
