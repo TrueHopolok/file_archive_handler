@@ -77,6 +77,22 @@ func TestExtract(t *testing.T) {
 	}
 }
 
+func TestExist(t *testing.T) {
+	for _, entry := range realEntries {
+		found := TestData.Exist(entry)
+		if !found {
+			t.Fatalf("did not found real entry: %s", entry)
+		}
+	}
+
+	for _, entry := range fakeEntries {
+		found := TestData.Exist(entry)
+		if found {
+			t.Fatalf("found fake entry: %s", entry)
+		}
+	}
+}
+
 // Also checks `MapIndex.Extract` method by checking inserted and received results
 func TestAdd(t *testing.T) {
 	for _, entry := range fakeEntries {

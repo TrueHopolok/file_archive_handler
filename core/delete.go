@@ -1,7 +1,5 @@
 package core
 
-import "errors"
-
 /*
 Delete removes given entry from the archive.
 
@@ -14,5 +12,5 @@ Steps:
  6. Update the `header` to point to a new `index`.
 */
 func Delete(archive *Archive, entryName string) error {
-	return errors.New("TODO")
+	return ErrorTODO
 }

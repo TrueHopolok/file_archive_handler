@@ -1,6 +1,7 @@
 package add
 
 import (
+	"errors"
 	"fah/cli/cmdutil"
 	"fah/core"
 	"fmt"
@@ -65,8 +66,12 @@ func (c AddCommand) Execute() {
 	}()
 
 	entryName := os.Args[4]
-	if err := core.Add(archive, file, entryName); err != nil {
-		logger.Error("failed insertion", "filePath", file, "entryName", entryName, "err", err)
+	if err := archive.Add(file, entryName); err != nil {
+		if errors.Is(err, core.ErrorAlreadyExist) {
+			logger.Warn("failed insertion", "file", filePath, "name", entryName, "err", err)
+		} else {
+			logger.Error("failed insertion", "file", filePath, "name", entryName, "err", err)
+		}
 		fmt.Printf("Failed insertion.\nerror: %s", err)
 		return
 	}

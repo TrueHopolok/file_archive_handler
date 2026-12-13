@@ -23,6 +23,9 @@ type FilesIndex interface {
 	// If not found returns both arguments as zero and a false boolean.
 	Extract(entry string) (pos int64, size int64, found bool)
 
+	// Exist returns whether or not given entry exist in the index.
+	Exist(entry string) bool
+
 	// Add inserts new entry into the index with given pos and size.
 	//
 	// Returns an error if something went wrong or such entry already exists.

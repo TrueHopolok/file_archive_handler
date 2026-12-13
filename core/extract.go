@@ -1,7 +1,6 @@
 package core
 
 import (
-	"errors"
 	"io"
 )
 
@@ -15,5 +14,5 @@ Steps:
  4. Read the `entryBlob`, decompress it and write it into the `output`.
 */
 func Extract(archive *Archive, output io.Writer, entryName string) error {
-	return errors.New("TODO")
+	return ErrorTODO
 }

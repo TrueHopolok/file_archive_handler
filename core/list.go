@@ -1,7 +1,5 @@
 package core
 
-import "errors"
-
 /*
 List outputs all entries in archive.
 
@@ -11,5 +9,5 @@ Steps:
  3. Write results into the `output`.
 */
 func List(archive *Archive) ([]string, error) {
-	return nil, errors.New("TODO")
+	return nil, ErrorTODO
 }

@@ -1,9 +1,5 @@
 package core
 
-import (
-	"errors"
-)
-
 /*
 Search finds all entries in archive satisfying the query.
 Results are written into output.
@@ -17,5 +13,5 @@ Steps:
  4. Write results into the `output`.
 */
 func Search(archive *Archive, query string) ([]string, error) {
-	return nil, errors.New("TODO") // TODO: implement it in index first
+	return nil, ErrorTODO // TODO: implement it in index first
 }

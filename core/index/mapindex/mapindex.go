@@ -33,6 +33,11 @@ func (i *MapIndex) Extract(entry string) (int64, int64, bool) {
 	return val.Pos, val.Size, exist
 }
 
+func (i *MapIndex) Exist(entry string) bool {
+	_, exist := (*i)[entry]
+	return exist
+}
+
 func (i *MapIndex) Add(entry string, pos int64, size int64) error {
 	if _, found := (*i)[entry]; found {
 		return errors.New("MapIndex.Add(): entry in the map index already exists")
