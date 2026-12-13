@@ -1,6 +1,7 @@
 package delete
 
 import (
+	"errors"
 	"fah/cli/cmdutil"
 	"fah/core"
 	"fmt"
@@ -53,9 +54,18 @@ func (c DeleteCommand) Execute() {
 	}()
 
 	entryName := os.Args[3]
-	if err := core.Delete(archive, entryName); err != nil {
-		logger.Error("failed deletion", "err", err)
+	if err := archive.Delete(entryName); err != nil {
+		if errors.Is(err, core.ErrorNotFound) {
+			logger.Warn("failed deletion", "name", entryName, "err", err)
+		} else {
+			logger.Error("failed deletion", "name", entryName, "err", err)
+		}
 		fmt.Printf("Failed entry deletion.\nerror: %s", err)
 		return
 	}
+	fmt.Printf(
+		"Successfully deleted the entry from the archive.\n archive: %s\n entry: %s",
+		archivePath,
+		entryName,
+	)
 }

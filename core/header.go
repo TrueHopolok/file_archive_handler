@@ -17,8 +17,7 @@ var emptyHeader = []byte{
 
 func (a *Archive) readHeader() error {
 	buf := make([]byte, 33)
-	_, err := a.file.ReadAt(buf, 0)
-	if err != nil {
+	if _, err := a.file.ReadAt(buf, 0); err != nil {
 		return err
 	}
 	values := make([]int64, 4)
@@ -58,12 +57,10 @@ func (a *Archive) writeHeader() error {
 	if a.isFlagSecond {
 		offset = int64(16)
 	}
-	_, err := a.file.WriteAt(buf, offset)
-	if err != nil {
+	if _, err := a.file.WriteAt(buf, offset); err != nil {
 		return err
 	}
-	err = a.file.Sync()
-	if err != nil {
+	if err := a.file.Sync(); err != nil {
 		return err
 	}
 	a.isFlagSecond = !a.isFlagSecond
@@ -71,8 +68,7 @@ func (a *Archive) writeHeader() error {
 	if a.isFlagSecond {
 		flag = flagSecondValue
 	}
-	_, err = a.file.WriteAt([]byte{flag}, 32)
-	if err != nil {
+	if _, err := a.file.WriteAt([]byte{flag}, 32); err != nil {
 		return err
 	}
 	return a.file.Sync()
