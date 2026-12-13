@@ -9,16 +9,11 @@ import (
 type Archive struct {
 	file *os.File
 
-	// Header values
-
-	currentVersion        int64
-	isSecondVersionLoaded bool // is second header the origin of `currentVersion` and `footerOffset`
-
-	// Footer values
-
+	isFlagSecond bool // the origin of `footerOffset` and `footerSize`
 	footerOffset int64
 	footerSize   int64
-	index        index.FilesIndex
+
+	index index.FilesIndex
 }
 
 // Create makes an archive file by given path with empty metadata.

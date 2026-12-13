@@ -12,17 +12,8 @@ func (a *Archive) readFooter() error {
 		return nil
 	}
 
-	head := make([]byte, 8)
-	_, err := a.file.ReadAt(head, a.footerOffset)
-	if err != nil {
-		return err
-	}
-	for i := range 8 {
-		a.footerSize = (a.footerSize << 8) | int64(head[i])
-	}
-
 	buf := make([]byte, a.footerSize)
-	_, err = a.file.ReadAt(buf, a.footerOffset+8)
+	_, err := a.file.ReadAt(buf, a.footerOffset)
 	if err != nil {
 		return err
 	}
