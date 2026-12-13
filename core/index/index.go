@@ -11,11 +11,8 @@ type FilesIndex interface {
 
 	// Search returns all entries that satisfy the query.
 	//
-	// Query should satisfy single entry search.
-	// Other requirements are depend on index used.
-	//
-	// NOTE: Currently method is ignored, due to different indexes
-	// having different implementations and usages.
+	// Requirement for satisfaction is prefix equality.
+	// 	satisfy = entry[:len(query)] == query
 	Search(query string) (entries []string)
 
 	// Extract works similarly to Search, but

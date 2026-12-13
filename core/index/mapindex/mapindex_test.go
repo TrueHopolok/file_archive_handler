@@ -44,19 +44,19 @@ func TestList(t *testing.T) {
 	}
 }
 
-// Repeats the `TestExtract`, since currently `MapIndex.Search` works the same way
+// Currently it repeats the `TestExtract`
 func TestSearch(t *testing.T) {
 	for _, entry := range realEntries {
 		got := TestData.Search(entry)
-		if len(got) != 1 {
-			t.Fatalf("did not found real entry or found too many\nwant: %s\n got: %v", entry, got)
+		if len(got) < 1 {
+			t.Fatalf("did not found real entry or found too many\nwant: %s\n got: %v", entry, got[:min(len(got), 10)])
 		}
 	}
 
 	for _, entry := range fakeEntries {
 		got := TestData.Search(entry)
 		if len(got) > 0 {
-			t.Fatalf("found fake entry or entries\nwant: %s\n got: %v", entry, got)
+			t.Fatalf("found fake entry or entries\nwant: %s\n got: %v", entry, got[:min(len(got), 10)])
 		}
 	}
 }

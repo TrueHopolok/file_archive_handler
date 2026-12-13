@@ -20,12 +20,19 @@ func (i *MapIndex) List() []string {
 	return entries
 }
 
-// Search for MapIndex allows searching only for single entry existence
 func (i *MapIndex) Search(query string) []string {
-	if _, found := (*i)[query]; found {
-		return []string{query}
+	entries := i.List()
+	result := []string{}
+	qLen := len(query)
+	for _, entry := range entries {
+		if len(entry) < qLen {
+			continue
+		}
+		if query == entry[:qLen] {
+			result = append(result, entry)
+		}
 	}
-	return []string{}
+	return result
 }
 
 func (i *MapIndex) Extract(entry string) (int64, int64, bool) {

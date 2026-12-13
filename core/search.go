@@ -10,5 +10,5 @@ func (a *Archive) Search(query string) ([]string, error) {
 	if query == "" {
 		return a.index.List(), nil
 	}
-	return a.index.Search(query), ErrorTODO // TODO: implement it in index first
+	return a.index.Search(query), nil
 }
