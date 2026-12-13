@@ -1,6 +1,7 @@
 package main
 
 import (
+	"fah/build"
 	"fah/cli/cmdutil"
 	"fmt"
 	"log/slog"
@@ -9,7 +10,7 @@ import (
 
 const LogFilePath = "logs/cli.log"
 
-const MaxLogFileSize = 0 // NOTE: currently zero to always have new log file
+const MaxLogFileSize = 1 * 1024 * 1024 // 1 MB
 
 func main() {
 	// Potentially truncate log file if too large
@@ -20,7 +21,7 @@ func main() {
 		return
 	}
 	openingFlags := os.O_WRONLY | os.O_APPEND | os.O_CREATE
-	if err == nil && info.Size() > MaxLogFileSize {
+	if err == nil && (build.ShortLogs || info.Size() > MaxLogFileSize) {
 		openingFlags |= os.O_TRUNC
 	}
 
@@ -36,9 +37,8 @@ func main() {
 	// Set default output channel for logs
 	logger := slog.New(
 		slog.NewTextHandler(file, &slog.HandlerOptions{
-			// NOTE: since MaxLogFileSize is zero, time param is useless
 			ReplaceAttr: func(groups []string, a slog.Attr) slog.Attr {
-				if a.Key == slog.TimeKey && len(groups) == 0 {
+				if build.ShortLogs && a.Key == slog.TimeKey && len(groups) == 0 {
 					return slog.Attr{}
 				}
 				return a

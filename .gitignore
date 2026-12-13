@@ -1,4 +1,5 @@
 build/*
+!build/build.sh
 !build/buildinfo.go
 
 logs/*
