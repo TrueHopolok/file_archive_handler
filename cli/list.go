@@ -3,6 +3,7 @@ package main
 import (
 	"fah/cli/cmd"
 	"fah/cli/cmd/add"
+	"fah/cli/cmd/compact"
 	"fah/cli/cmd/create"
 	"fah/cli/cmd/delete"
 	"fah/cli/cmd/extract"
@@ -18,6 +19,7 @@ var CommandList = []cmd.Command{
 
 	// Normal commands
 	add.AddCommand{},
+	compact.CompactCommand{},
 	create.CreateCommand{},
 	delete.DeleteCommand{},
 	extract.ExtractCommand{},

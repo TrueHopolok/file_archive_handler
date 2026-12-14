@@ -1,0 +1,74 @@
+package core
+
+import (
+	"fah/core/pack"
+	"io"
+	"math/rand/v2"
+	"os"
+)
+
+const (
+	alphabet       = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
+	alphabetLength = len(alphabet)
+	suffixSize     = 10
+)
+
+func generateRandStr(n int) string {
+	if n <= 0 {
+		return ""
+	}
+	s := make([]byte, n)
+	for i := range n {
+		s[i] = alphabet[rand.Int()%alphabetLength]
+	}
+	return string(s)
+}
+
+func (a *Archive) Compact() error {
+	originalName := a.file.Name()
+	tmpName := originalName + ".tmp." + generateRandStr(suffixSize)
+	tmp, err := os.OpenFile(tmpName, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0664)
+	if err != nil {
+		return err
+	}
+	_, err = tmp.Write(emptyHeader)
+	if err != nil {
+		return err
+	}
+	entries := a.index.List()
+	for _, entry := range entries {
+		pos, size, _ := a.index.Extract(entry)
+		if err = pack.Move(a.file, pos, size, tmp); err != nil {
+			return err
+		}
+	}
+	if err = a.file.Close(); err != nil {
+		return err
+	}
+	a.file = tmp
+	buf, err := a.index.MarshalBinary()
+	if err != nil {
+		return err
+	}
+	a.footerSize = int64(len(buf))
+	a.footerOffset, err = tmp.Seek(0, io.SeekEnd)
+	if err != nil {
+		return err
+	}
+	if err = a.writeFooter(); err != nil {
+		return err
+	}
+	if err = a.writeHeader(); err != nil {
+		return err
+	}
+	if err = a.file.Close(); err != nil {
+		return err
+	}
+	if err = os.Rename(tmpName, originalName); err != nil {
+		return err
+	}
+	if a.file, err = os.OpenFile(originalName, os.O_RDWR, 0); err != nil {
+		return err
+	}
+	return nil
+}

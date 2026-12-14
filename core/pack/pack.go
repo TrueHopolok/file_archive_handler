@@ -6,6 +6,20 @@ import (
 	"os"
 )
 
+func Move(input io.ReadSeeker, pos int64, size int64, output io.Writer) error {
+	if _, err := input.Seek(pos, io.SeekStart); err != nil {
+		return err
+	}
+	buf := make([]byte, size)
+	if _, err := input.Read(buf); err != nil {
+		return err
+	}
+	if _, err := output.Write(buf); err != nil {
+		return err
+	}
+	return nil
+}
+
 func Compress(input io.Reader, archive io.WriteSeeker) error {
 	inputFile, ok := input.(*os.File)
 	if !ok {
