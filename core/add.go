@@ -16,28 +16,20 @@ Steps:
  5. Append archive with updated `index`.
  6. Update the `header` to point to a new `index`.
 */
-func (a *Archive) Add(entryFile io.Reader, entryName string) error {
+func (a *Archive) Add(entryFile io.ReadSeeker, entryName string) error {
 	// Check existence
 	if a.index.Exist(entryName) {
 		return ErrorAlreadyExist
 	}
 
 	// Get entry info, compress it and append to archive
-	entryPos, err := a.file.Seek(0, io.SeekEnd)
+	entryPos, entrySize, err := pack.Compress(entryFile, a.file)
 	if err != nil {
-		return err
-	}
-	if err = pack.Compress(entryFile, a.file); err != nil {
 		return err
 	}
 	if err = a.file.Sync(); err != nil {
 		return err
 	}
-	entrySize, err := a.file.Seek(0, io.SeekEnd)
-	if err != nil {
-		return err
-	}
-	entrySize -= entryPos
 
 	// Update index with new entry
 	if err = a.index.Add(entryName, entryPos, entrySize); err != nil {

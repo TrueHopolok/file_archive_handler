@@ -38,7 +38,7 @@ func (a *Archive) Compact() error {
 	entries := a.index.List()
 	for _, entry := range entries {
 		pos, size, _ := a.index.Extract(entry)
-		if err = pack.Move(a.file, pos, size, tmp); err != nil {
+		if err = pack.Move(a.file, tmp, pos, size); err != nil {
 			return err
 		}
 	}
