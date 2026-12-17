@@ -15,33 +15,22 @@ Used in add command to store new entries in compressed form in the archive.
 
 Algorithm for compression works in this way:
 
- 1. Detect the type of the data by peeking at its first bytes (magic numbers).
- 2. Depending on the type:
-    - If the data is already compressed (e.g. JPEG, ZIP), store `input` raw
-    and skip the remaining steps.
-    - If the type is supported, apply its supported transformation that
-    makes the data more compressible (e.g. delta transformation for numeric types like WAV, BMP).
-    - Else proceed to next steps without any transformations.
-    The transformation wraps `input` in a new `io.Reader`, so data is transformed while it is read.
- 3. Apply LZ77. The reader is wrapped once more, so all steps run in a single streaming pass.
- 4. Read the LZ77 output in chunks of up to `MaxCompressChunkSize` bytes and encode each chunk
-    with static (canonical) Huffman coding. Each chunk is prefixed with:
-    - the chunk's compressed length;
-    - the code length of every byte value (256 values, so 256 bytes).
- 5. The result starts with a constant-size header containing:
-    - storage mode: raw / compressed / transformed + compressed;
-    - transformation parameters (e.g. delta stride for delta transformation).
-    The header has a constant size so it can be rewritten in place.
- 6. Whilst compression is happening if at some point size of the compressed `input`
-    outgrows the original `input` size, then `output` gets overwritten with original `input` contents.
-    Header changes accordingly.
+ 1. Detect type of `input` by file extension and/or peeking first bytes (magic bytes check).
+ 2. Determine the required transformation of data, to make it more compressible.
+ 3. Write determined transformation or lack of it as header bytes into `output`.
+ 4. If its better to store as raw (e.g. for JPEG files), then `Move` function is called and then execution is stopped.
+ 5. Apply Static Huffman writer wrapper to `output`.
+ 6. Apply LZ77 writer wrapper to `output` (stacking previous wrapping).
+ 7. Apply selected transformation or none writer wrapper to `output` (stacking previous wrappings together).
+ 8. Continuously read from `input` in chunks of `MaxTransformChunkSize`, then calling wrapped `output` to apply
+    all transformations sequentially. If expected written size outgrows raw storage, then compression is abandoned and `input` stored as raw.
 */
 func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size int64, err error) {
 	offset, err = output.Seek(0, io.SeekEnd)
 	if err != nil {
 		return
 	}
-	size, err = input.Seek(0, io.SeekEnd)
+	originalInputSize, err := input.Seek(0, io.SeekEnd)
 	if err != nil {
 		return
 	}
@@ -49,16 +38,74 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size in
 	if err != nil {
 		return
 	}
-	buf := make([]byte, MaxMoveChunkSize)
-	for leftSize := size; leftSize > 0; {
-		chunkSize := min(leftSize, MaxMoveChunkSize) // since currently it acts as Move operation
+
+	// 1. Detect type
+	// TODO
+
+	// 2. Select transformation
+	// TODO
+	selectedTransform := TransformCompress // NOTE: a substitution for now
+
+	// 3. Write header
+	header := make([]byte, HeaderSize)
+	header[0] = selectedTransform
+	if _, err = output.Write(header); err != nil {
+		return
+	}
+	size = 1
+
+	// 4. Store raw if its better and stop
+	if selectedTransform == TransformRaw {
+		err = Move(input, output, 0, originalInputSize)
+		size += originalInputSize
+		return
+	}
+
+	//? `output` now will be able to be wrapped in Writers
+	originalOutput := output
+
+	// 5. Wrap writer in Static Huffman
+	// TODO + limit by originalSize - headerSize
+
+	// 6. Wrap writer in LZ77
+	// TODO
+
+	// 7. Wrap writer in transformation if needed
+	// TODO
+
+	// 8. Read in chunks and write, check error for too big from Huffman writer
+	_, err = input.Seek(0, io.SeekStart)
+	if err != nil {
+		return
+	}
+	buf := make([]byte, MaxTransformChunkSize)
+	for leftSize := originalInputSize; leftSize > 0; {
+		chunkSize := min(leftSize, MaxTransformChunkSize)
 		leftSize -= chunkSize
 		if _, err = input.Read(buf[:chunkSize]); err != nil {
 			return
 		}
-		if _, err = output.Write(buf[:chunkSize]); err != nil {
+		writtenSize, writeErr := output.Write(buf[:chunkSize])
+		err = writeErr
+		if err != nil {
+			if err == nil {
+				err = storeRaw(input, originalOutput, offset, originalInputSize)
+				size = 1 + originalInputSize
+				return
+			}
 			return
 		}
+		size += int64(writtenSize)
 	}
 	return
+}
+
+func storeRaw(input io.ReadSeeker, output io.WriteSeeker, offset int64, size int64) error {
+	if _, err := output.Seek(offset, io.SeekStart); err != nil {
+		return err
+	}
+	if _, err := output.Write([]byte{TransformRaw}); err != nil {
+		return err
+	}
+	return Move(input, output, 0, size)
 }

@@ -5,11 +5,9 @@ import (
 	"io"
 )
 
-const MaxMoveChunkSize = 256 * 1024 // 256 KB
-
 /*
 Move takes `input`, seeks `offset` from `io.SeekStart`, reads `size` in chunks with size up to `MaxMoveChunkSize`
-and appends the chunk at the end of `output`.
+and appends the chunks at the end of `output`.
 
 Used in compact command to move an entry block from old archive into the new temporary one by appending block at the end of archive.
   - input is old archive

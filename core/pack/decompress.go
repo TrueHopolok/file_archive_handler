@@ -16,7 +16,12 @@ Used by extract command to read entries from archive.
 
 Algorithm for decompression works in this way:
 
-	TODO
+ 1. Read header byte to determine what type of transformation was used.
+ 2. If `input` was stored as raw, then call `Move` function and stop execution.
+ 3. Apply Static Huffman reader wrapper on the `input`.
+ 4. Apply LZ77 reader wrapper on the `input` (stacking previous wrapping).
+ 5. Apply selected transformation or none reader wrapper on the `input` (stacking previous wrappings together).
+ 6. Continuously read from wrapped `input` in `MaxTransformChunkSize`, then writing into `output`.
 */
 func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size int64) error {
 	if offset < 0 || size < 0 {
@@ -29,9 +34,32 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 		return err
 	}
 
-	buf := make([]byte, MaxMoveChunkSize)
+	// 1. Read header
+	header := make([]byte, HeaderSize)
+	if _, err := input.Read(header); err != nil {
+		return err
+	}
+	selectedTransform := header[0]
+	size -= HeaderSize
+
+	// 2. Read it raw, since no compression was done
+	if selectedTransform == TransformRaw {
+		return Move(input, output, offset+HeaderSize, size)
+	}
+
+	// 3. Wrap reader in Static Huffman
+	// TODO
+
+	// 4. Wrap reader in LZ77
+	// TODO
+
+	// 5. Wrap reader in transform if needed
+	// TODO
+
+	// 6. Read wrapped reader and write in output
+	buf := make([]byte, MaxTransformChunkSize)
 	for running := true; running && size > 0; {
-		chunkSize := min(size, MaxMoveChunkSize) // since currently it acts as Move operation
+		chunkSize := min(size, MaxTransformChunkSize)
 		size -= chunkSize
 		n, err := input.Read(buf[:chunkSize])
 		if err != nil {
