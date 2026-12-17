@@ -2,6 +2,7 @@ package pack
 
 import (
 	"errors"
+	"fah/core/pack/huffman"
 	"fah/core/pack/packconst"
 	"io"
 )
@@ -48,8 +49,12 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 		return Move(input, output, offset+packconst.HeaderSize, size)
 	}
 
+	//? `input` now will be able to be wrapped in Readers
+	var wrapped io.Reader
+	wrapped = io.LimitReader(input, size)
+
 	// 3. Wrap reader in Static Huffman
-	// TODO
+	wrapped = huffman.NewHuffmanDecoder(wrapped)
 
 	// 4. Wrap reader in LZ77
 	// TODO
@@ -59,10 +64,8 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 
 	// 6. Read wrapped reader and write in output
 	buf := make([]byte, packconst.MaxTransformChunkSize)
-	for running := true; running && size > 0; {
-		chunkSize := min(size, packconst.MaxTransformChunkSize)
-		size -= chunkSize
-		n, err := input.Read(buf[:chunkSize])
+	for running := true; running; {
+		n, err := wrapped.Read(buf)
 		if err != nil {
 			running = false
 			if !errors.Is(err, io.EOF) {

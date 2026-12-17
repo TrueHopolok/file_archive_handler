@@ -7,6 +7,10 @@ type huffmanTree struct {
 	freq  int
 	left  *huffmanTree
 	right *huffmanTree
+
+	// lengthVersion changes underlaying logic of the building process for huffman tree.
+	// if false, build happens from letters frequencies, but if true then freq is length of the huffman code
+	lengthVersion bool
 }
 
 type huffmanCode struct {
@@ -19,10 +23,13 @@ type minHeap []*huffmanTree
 func (h minHeap) Len() int { return len(h) }
 
 func (h minHeap) Less(i, j int) bool {
-	if h[i].freq != h[j].freq {
-		return h[i].freq < h[j].freq
+	if h[i].freq == h[j].freq {
+		return h[i].lead < h[j].lead
 	}
-	return h[i].lead < h[j].lead
+	if h[i].lengthVersion || h[j].lengthVersion {
+		return h[i].freq >= h[j].freq
+	}
+	return h[i].freq < h[j].freq
 }
 
 func (h minHeap) Swap(i, j int) { h[i], h[j] = h[j], h[i] }
@@ -43,17 +50,31 @@ func (h *minHeap) Pop() any {
 func (h *minHeap) push(n *huffmanTree) { heap.Push(h, n) }
 func (h *minHeap) pop() *huffmanTree   { return heap.Pop(h).(*huffmanTree) }
 
-func buildHuffmanTree(freq map[byte]int) *huffmanTree {
+func buildHuffmanTree(freq map[byte]int, lengthVersion bool) *huffmanTree {
 	pq := make(minHeap, 0, 256)
+	count := 0
 	for b, f := range freq {
 		if f <= 0 {
 			continue
 		}
+		count++
 		pq = append(pq, &huffmanTree{
 			lead:  b,
 			freq:  f,
 			left:  nil,
 			right: nil,
+
+			lengthVersion: lengthVersion,
+		})
+	}
+	for ; count <= 1; count++ {
+		pq = append(pq, &huffmanTree{
+			lead:  0x00,
+			freq:  1,
+			left:  nil,
+			right: nil,
+
+			lengthVersion: lengthVersion,
 		})
 	}
 
@@ -64,14 +85,29 @@ func buildHuffmanTree(freq map[byte]int) *huffmanTree {
 	for len(pq) > 1 {
 		a := pq.pop()
 		b := pq.pop()
+		freq := a.freq + b.freq
+		if lengthVersion {
+			freq = min(a.freq, b.freq) - 1
+		}
 		pq.push(&huffmanTree{
 			lead:  min(a.lead, b.lead),
-			freq:  a.freq + b.freq,
+			freq:  freq,
 			left:  a,
 			right: b,
+
+			lengthVersion: lengthVersion,
 		})
 	}
-	return pq.pop()
+	tree := pq.pop()
+	if lengthVersion {
+		return tree
+	}
+	codes := buildCodesMap(tree)
+	lengths := make(map[byte]int)
+	for b, c := range codes {
+		lengths[b] = c.size
+	}
+	return buildHuffmanTree(lengths, true) // NOTE: a stub, since its not a canonical Huffman
 }
 
 func buildCodesMap(tree *huffmanTree) map[byte]huffmanCode {

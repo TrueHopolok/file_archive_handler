@@ -6,22 +6,20 @@ import (
 	"io"
 )
 
-type StaticHuffmanEncoder struct {
+type HuffmanEncoder struct {
 	out io.Writer
 	buf []byte
 }
 
-func New(out io.Writer) *StaticHuffmanEncoder {
-	return &StaticHuffmanEncoder{
+func NewHuffmanEncoder(out io.Writer) *HuffmanEncoder {
+	return &HuffmanEncoder{
 		out: out,
 		buf: make([]byte, 0, packconst.MaxTransformChunkSize),
 	}
 }
 
-func (e *StaticHuffmanEncoder) Write(p []byte) (n int, err error) {
+func (e *HuffmanEncoder) Write(p []byte) (n int, err error) {
 	const maxSize = packconst.MaxTransformChunkSize
-
-	fmt.Printf("%-4s=%d\n", "p", len(p))
 	for len(p) > 0 {
 		e.buf = append(e.buf, p[:min(len(p), maxSize-len(e.buf))]...)
 		p = p[min(len(p), maxSize-len(e.buf)):]
@@ -37,21 +35,17 @@ func (e *StaticHuffmanEncoder) Write(p []byte) (n int, err error) {
 	return n, nil
 }
 
-func (e *StaticHuffmanEncoder) Flush() (n int, err error) {
+func (e *HuffmanEncoder) Flush() (n int, err error) {
 	freq := make(map[byte]int)
 	for _, b := range e.buf {
 		freq[b]++
 	}
 
-	fmt.Printf("%-4s=%d\n", "e", len(e.buf))
-
-	tree := buildHuffmanTree(freq)
+	tree := buildHuffmanTree(freq, false)
 	codes := buildCodesMap(tree)
+	fmt.Println(codes)
 
-	output := make([]byte, 256, packconst.MaxTransformChunkSize)
-	for b := range 256 {
-		output[b] = 0
-	}
+	output := make([]byte, 256+4, packconst.MaxTransformChunkSize)
 	for b, c := range codes {
 		output[b] = byte(c.size)
 	}
@@ -71,11 +65,14 @@ func (e *StaticHuffmanEncoder) Flush() (n int, err error) {
 			}
 		}
 	}
+	size := (len(output)-256-4)*8 + (8 - clean)
 	if clean != 8 {
 		output = append(output, cur)
 	}
+	for i := range 4 {
+		output[256+i] = byte(size >> (8 * (3 - i)))
+	}
 
 	e.buf = e.buf[:0]
-	fmt.Printf("%-4s=%d\n", "o", len(output))
 	return e.out.Write(output)
 }

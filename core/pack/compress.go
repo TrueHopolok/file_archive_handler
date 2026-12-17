@@ -65,10 +65,10 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size in
 
 	//? `output` now will be able to be wrapped in Writers
 	var wrapped io.Writer
-	wrapped = output //nolint:ineffassign
+	wrapped = output
 
 	// 5. Wrap writer in Static Huffman
-	huffmanWriter := huffman.New(output) //! limit by originalSize - headerSize
+	huffmanWriter := huffman.NewHuffmanEncoder(wrapped) //! limit by originalSize - headerSize
 	wrapped = huffmanWriter
 
 	// 6. Wrap writer in LZ77
