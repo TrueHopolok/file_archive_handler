@@ -2,6 +2,7 @@ package pack
 
 import (
 	"errors"
+	"fah/core/pack/packconst"
 	"io"
 )
 
@@ -21,7 +22,7 @@ Algorithm for decompression works in this way:
  3. Apply Static Huffman reader wrapper on the `input`.
  4. Apply LZ77 reader wrapper on the `input` (stacking previous wrapping).
  5. Apply selected transformation or none reader wrapper on the `input` (stacking previous wrappings together).
- 6. Continuously read from wrapped `input` in `MaxTransformChunkSize`, then writing into `output`.
+ 6. Continuously read from wrapped `input` in `packconst.MaxTransformChunkSize`, then writing into `output`.
 */
 func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size int64) error {
 	if offset < 0 || size < 0 {
@@ -35,16 +36,16 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 	}
 
 	// 1. Read header
-	header := make([]byte, HeaderSize)
+	header := make([]byte, packconst.HeaderSize)
 	if _, err := input.Read(header); err != nil {
 		return err
 	}
 	selectedTransform := header[0]
-	size -= HeaderSize
+	size -= packconst.HeaderSize
 
 	// 2. Read it raw, since no compression was done
-	if selectedTransform == TransformRaw {
-		return Move(input, output, offset+HeaderSize, size)
+	if selectedTransform == packconst.TransformRaw {
+		return Move(input, output, offset+packconst.HeaderSize, size)
 	}
 
 	// 3. Wrap reader in Static Huffman
@@ -57,9 +58,9 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 	// TODO
 
 	// 6. Read wrapped reader and write in output
-	buf := make([]byte, MaxTransformChunkSize)
+	buf := make([]byte, packconst.MaxTransformChunkSize)
 	for running := true; running && size > 0; {
-		chunkSize := min(size, MaxTransformChunkSize)
+		chunkSize := min(size, packconst.MaxTransformChunkSize)
 		size -= chunkSize
 		n, err := input.Read(buf[:chunkSize])
 		if err != nil {

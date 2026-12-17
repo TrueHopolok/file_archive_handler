@@ -1,4 +1,4 @@
-package pack
+package packconst
 
 const (
 	MaxMoveChunkSize      = 256 * 1024 // 256 KB

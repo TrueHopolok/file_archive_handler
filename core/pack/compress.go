@@ -1,6 +1,8 @@
 package pack
 
 import (
+	"fah/core/pack/huffman"
+	"fah/core/pack/packconst"
 	"io"
 )
 
@@ -22,7 +24,7 @@ Algorithm for compression works in this way:
  5. Apply Static Huffman writer wrapper to `output`.
  6. Apply LZ77 writer wrapper to `output` (stacking previous wrapping).
  7. Apply selected transformation or none writer wrapper to `output` (stacking previous wrappings together).
- 8. Continuously read from `input` in chunks of `MaxTransformChunkSize`, then calling wrapped `output` to apply
+ 8. Continuously read from `input` in chunks of `packconst.MaxTransformChunkSize`, then calling wrapped `output` to apply
     all transformations sequentially. If expected written size outgrows raw storage, then compression is abandoned and `input` stored as raw.
 */
 func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size int64, err error) {
@@ -44,10 +46,10 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size in
 
 	// 2. Select transformation
 	// TODO
-	selectedTransform := TransformCompress // NOTE: a substitution for now
+	selectedTransform := packconst.TransformCompress // NOTE: a substitution for now
 
 	// 3. Write header
-	header := make([]byte, HeaderSize)
+	header := make([]byte, packconst.HeaderSize)
 	header[0] = selectedTransform
 	if _, err = output.Write(header); err != nil {
 		return
@@ -55,17 +57,19 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size in
 	size = 1
 
 	// 4. Store raw if its better and stop
-	if selectedTransform == TransformRaw {
+	if selectedTransform == packconst.TransformRaw {
 		err = Move(input, output, 0, originalInputSize)
 		size += originalInputSize
 		return
 	}
 
 	//? `output` now will be able to be wrapped in Writers
-	originalOutput := output
+	var wrapped io.Writer
+	wrapped = output //nolint:ineffassign
 
 	// 5. Wrap writer in Static Huffman
-	// TODO + limit by originalSize - headerSize
+	huffmanWriter := huffman.New(output) //! limit by originalSize - headerSize
+	wrapped = huffmanWriter
 
 	// 6. Wrap writer in LZ77
 	// TODO
@@ -78,25 +82,30 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size in
 	if err != nil {
 		return
 	}
-	buf := make([]byte, MaxTransformChunkSize)
+	buf := make([]byte, packconst.MaxTransformChunkSize)
 	for leftSize := originalInputSize; leftSize > 0; {
-		chunkSize := min(leftSize, MaxTransformChunkSize)
+		chunkSize := min(leftSize, packconst.MaxTransformChunkSize)
 		leftSize -= chunkSize
 		if _, err = input.Read(buf[:chunkSize]); err != nil {
 			return
 		}
-		writtenSize, writeErr := output.Write(buf[:chunkSize])
-		err = writeErr
-		if err != nil {
+		if _, err = wrapped.Write(buf[:chunkSize]); err != nil {
 			if err == nil {
-				err = storeRaw(input, originalOutput, offset, originalInputSize)
+				err = storeRaw(input, output, offset, originalInputSize)
 				size = 1 + originalInputSize
 				return
 			}
 			return
 		}
-		size += int64(writtenSize)
 	}
+	if _, err = huffmanWriter.Flush(); err != nil {
+		return
+	}
+	outputSize, err := output.Seek(0, io.SeekEnd)
+	if err != nil {
+		return
+	}
+	size = outputSize - offset
 	return
 }
 
@@ -104,7 +113,7 @@ func storeRaw(input io.ReadSeeker, output io.WriteSeeker, offset int64, size int
 	if _, err := output.Seek(offset, io.SeekStart); err != nil {
 		return err
 	}
-	if _, err := output.Write([]byte{TransformRaw}); err != nil {
+	if _, err := output.Write([]byte{packconst.TransformRaw}); err != nil {
 		return err
 	}
 	return Move(input, output, 0, size)
