@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"strings"
 )
 
 type AddCommand struct{}
@@ -70,7 +71,16 @@ func (c AddCommand) Execute() {
 	entryName := os.Args[4]
 	logger = logger.With("name", entryName)
 
-	if err := archive.Add(file, entryName); err != nil {
+	filePathParts := strings.Split(filePath, ".")
+	fileExtension := ""
+	if len(filePathParts) > 1 {
+		fileExtension = filePathParts[len(filePathParts)-1]
+	}
+	if err := archive.Add(core.EntryOptions{
+		File:      file,
+		Name:      entryName,
+		Extension: fileExtension,
+	}); err != nil {
 		if errors.Is(err, core.ErrorAlreadyExist) {
 			logger.Warn("failed insertion", "err", err)
 		} else {

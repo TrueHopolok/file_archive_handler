@@ -5,6 +5,12 @@ import (
 	"io"
 )
 
+type EntryOptions struct {
+	File      io.ReadSeeker
+	Name      string
+	Extension string
+}
+
 /*
 Add inserts given file into archive.
 
@@ -16,15 +22,15 @@ Steps:
  5. Append archive with updated `index`.
  6. Update the `header` to point to a new `index`.
 */
-func (a *Archive) Add(entryFile io.ReadSeeker, entryName string) error {
+func (a *Archive) Add(entry EntryOptions) error {
 	// Check existence
-	if a.index.Exist(entryName) {
+	if a.index.Exist(entry.Name) {
 		return ErrorAlreadyExist
 	}
 
 	// Get entry info, compress it and append to archive
-	entryPos, entrySize, err := pack.Compress(entryFile, a.file, pack.CompressOption{
-		FileType: pack.FileTypeUnspecified,
+	entryPos, entrySize, err := pack.Compress(entry.File, a.file, pack.CompressOption{
+		FileType: pack.GetFileType(entry.Extension),
 	})
 	if err != nil {
 		return err
@@ -34,7 +40,7 @@ func (a *Archive) Add(entryFile io.ReadSeeker, entryName string) error {
 	}
 
 	// Update index with new entry
-	if err = a.index.Add(entryName, entryPos, entrySize); err != nil {
+	if err = a.index.Add(entry.Name, entryPos, entrySize); err != nil {
 		return err
 	}
 
