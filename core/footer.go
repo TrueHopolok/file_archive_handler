@@ -30,7 +30,9 @@ func (a *Archive) writeFooter() error {
 	if err != nil {
 		return err
 	}
-	a.footerOffset, a.footerSize, err = pack.Compress(bytes.NewReader(buf), a.file)
+	a.footerOffset, a.footerSize, err = pack.Compress(bytes.NewReader(buf), a.file, pack.CompressOption{
+		FileType: pack.FileTypeIndex,
+	})
 	if err != nil {
 		return err
 	}

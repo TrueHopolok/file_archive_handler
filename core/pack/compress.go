@@ -1,11 +1,36 @@
 package pack
 
 import (
+	"errors"
 	"fah/core/pack/huffman"
 	"fah/core/pack/lzss"
 	"fah/core/pack/packconst"
 	"io"
 )
+
+const (
+	// Determine file type
+	FileTypeUnspecified = iota
+
+	// Store compressed without transformations
+	FileTypeRegular
+
+	// Store index in compressed format
+	// Essentially identical to Regular type
+	FileTypeIndex
+
+	// Store uncompressed e.g. JPEG files
+	FileTypeRaw
+
+	HeaderSize = 1
+
+	TransformTypeRaw      byte = 0x00
+	TransformTypeCompress byte = 0x01
+)
+
+type CompressOption struct {
+	FileType int
+}
 
 /*
 Compress takes `input`, follows the steps of the algorithm below to compresses the data
@@ -28,7 +53,7 @@ Algorithm for compression works in this way:
  8. Continuously read from `input` in chunks of `packconst.MaxTransformChunkSize`, then calling wrapped `output` to apply
     all transformations sequentially. If expected written size outgrows raw storage, then compression is abandoned and `input` stored as raw.
 */
-func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size int64, err error) {
+func Compress(input io.ReadSeeker, output io.WriteSeeker, opts CompressOption) (offset int64, size int64, err error) {
 	offset, err = output.Seek(0, io.SeekEnd)
 	if err != nil {
 		return
@@ -42,23 +67,30 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size in
 		return
 	}
 
-	// 1. Detect type
-	// TODO
-
-	// 2. Select transformation
-	// TODO
-	selectedTransform := packconst.TransformCompress // NOTE: a substitution for now
+	// 1. and 2. Detect type and select transformation
+	var selectedTransformType byte
+	switch opts.FileType {
+	case FileTypeRaw:
+		selectedTransformType = TransformTypeRaw
+	case FileTypeRegular, FileTypeIndex:
+		selectedTransformType = TransformTypeCompress
+	case FileTypeUnspecified:
+		selectedTransformType = TransformTypeCompress // NOTE: stub
+		// TODO: add type detection
+	default:
+		return 0, 0, errors.New("unrecognized compression option")
+	}
 
 	// 3. Write header
-	header := make([]byte, packconst.HeaderSize)
-	header[0] = selectedTransform
+	header := make([]byte, HeaderSize)
+	header[0] = selectedTransformType
 	if _, err = output.Write(header); err != nil {
 		return
 	}
 	size = 1
 
 	// 4. Store raw if its better and stop
-	if selectedTransform == packconst.TransformRaw {
+	if selectedTransformType == TransformTypeRaw {
 		err = Move(input, output, 0, originalInputSize)
 		size += originalInputSize
 		return
@@ -76,7 +108,7 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size in
 	wrapped = lzss.NewLZSSEncoder(wrapped)
 
 	// 7. Wrap writer in transformation if needed
-	// TODO
+	// TODO: add transformation wrapper
 
 	// 8. Read in chunks and write, check error for too big from Huffman writer
 	_, err = input.Seek(0, io.SeekStart)
@@ -114,7 +146,7 @@ func storeRaw(input io.ReadSeeker, output io.WriteSeeker, offset int64, size int
 	if _, err := output.Seek(offset, io.SeekStart); err != nil {
 		return err
 	}
-	if _, err := output.Write([]byte{packconst.TransformRaw}); err != nil {
+	if _, err := output.Write([]byte{TransformTypeRaw}); err != nil {
 		return err
 	}
 	return Move(input, output, 0, size)

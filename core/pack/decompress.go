@@ -38,16 +38,16 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 	}
 
 	// 1. Read header
-	header := make([]byte, packconst.HeaderSize)
+	header := make([]byte, HeaderSize)
 	if _, err := input.Read(header); err != nil {
 		return err
 	}
 	selectedTransform := header[0]
-	size -= packconst.HeaderSize
+	size -= HeaderSize
 
 	// 2. Read it raw, since no compression was done
-	if selectedTransform == packconst.TransformRaw {
-		return Move(input, output, offset+packconst.HeaderSize, size)
+	if selectedTransform == TransformTypeRaw {
+		return Move(input, output, offset+HeaderSize, size)
 	}
 
 	//? `input` now will be able to be wrapped in Readers
@@ -61,7 +61,7 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 	wrapped = lzss.NewLZSSDecoder(wrapped)
 
 	// 5. Wrap reader in transform if needed
-	// TODO
+	// TODO: add transformation wrapper
 
 	// 6. Read wrapped reader and write in output
 	buf := make([]byte, packconst.MaxTransformChunkSize)

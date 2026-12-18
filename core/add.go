@@ -23,7 +23,9 @@ func (a *Archive) Add(entryFile io.ReadSeeker, entryName string) error {
 	}
 
 	// Get entry info, compress it and append to archive
-	entryPos, entrySize, err := pack.Compress(entryFile, a.file)
+	entryPos, entrySize, err := pack.Compress(entryFile, a.file, pack.CompressOption{
+		FileType: pack.FileTypeUnspecified,
+	})
 	if err != nil {
 		return err
 	}
