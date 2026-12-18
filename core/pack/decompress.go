@@ -3,6 +3,7 @@ package pack
 import (
 	"errors"
 	"fah/core/pack/huffman"
+	"fah/core/pack/lzss"
 	"fah/core/pack/packconst"
 	"io"
 )
@@ -57,7 +58,7 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 	wrapped = huffman.NewHuffmanDecoder(wrapped)
 
 	// 4. Wrap reader in LZ77
-	// TODO
+	wrapped = lzss.NewLZSSDecoder(wrapped)
 
 	// 5. Wrap reader in transform if needed
 	// TODO

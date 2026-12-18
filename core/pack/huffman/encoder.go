@@ -2,7 +2,6 @@ package huffman
 
 import (
 	"fah/core/pack/packconst"
-	"fmt"
 	"io"
 )
 
@@ -43,7 +42,6 @@ func (e *HuffmanEncoder) Flush() (n int, err error) {
 
 	tree := buildHuffmanTree(freq, false)
 	codes := buildCodesMap(tree)
-	fmt.Println(codes)
 
 	output := make([]byte, 256+4, packconst.MaxTransformChunkSize)
 	for b, c := range codes {

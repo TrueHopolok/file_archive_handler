@@ -1,7 +1,6 @@
 package huffman
 
 import (
-	"fmt"
 	"io"
 )
 
@@ -21,7 +20,6 @@ func (d *HuffmanDecoder) Read(p []byte) (n int, err error) {
 	for n < len(p) {
 		if len(d.pending) == 0 {
 			_, err = d.Load()
-			fmt.Println("loaded")
 			if err != nil {
 				return n, err
 			}
@@ -47,7 +45,6 @@ func (d *HuffmanDecoder) Load() (n int, err error) {
 		lengths[byte(b)] = int(f)
 	}
 	tree := buildHuffmanTree(lengths, true)
-	fmt.Println(lengths)
 	size := 0
 	for i := range 4 {
 		size |= int(buf[256+i]) << (8 * (3 - i))

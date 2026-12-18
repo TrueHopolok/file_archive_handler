@@ -2,6 +2,7 @@ package pack
 
 import (
 	"fah/core/pack/huffman"
+	"fah/core/pack/lzss"
 	"fah/core/pack/packconst"
 	"io"
 )
@@ -71,8 +72,8 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker) (offset int64, size in
 	huffmanWriter := huffman.NewHuffmanEncoder(wrapped) //! limit by originalSize - headerSize
 	wrapped = huffmanWriter
 
-	// 6. Wrap writer in LZ77
-	// TODO
+	// 6. Wrap writer in LZSS
+	wrapped = lzss.NewLZSSEncoder(wrapped)
 
 	// 7. Wrap writer in transformation if needed
 	// TODO
