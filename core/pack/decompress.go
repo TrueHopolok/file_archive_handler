@@ -9,7 +9,7 @@ import (
 )
 
 /*
-Decompress takes `input` as given `offset` from `io.SeekStart` and up until `size`,
+Decompress takes `input` at given `offset` from `io.SeekStart` and up until `size`,
 then follows the steps of the algorithm below to decompress the data
 and finally appending at the end of `output` the decompressed result.
 

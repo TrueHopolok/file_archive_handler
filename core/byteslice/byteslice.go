@@ -1,0 +1,40 @@
+package byteslice
+
+import (
+	"errors"
+	"io"
+)
+
+type Writer struct {
+	buf []byte
+	pos int64
+}
+
+func (w *Writer) Write(data []byte) (int, error) {
+	w.buf = append(w.buf[:w.pos], data...)
+	w.pos = int64(len(w.buf))
+	return len(data), nil
+}
+
+func (w *Writer) Seek(offset int64, whence int) (int64, error) {
+	if offset < 0 || int64(len(w.buf)) < offset {
+		return 0, errors.New("byteslice.Writer: invalid offset")
+	}
+	switch whence {
+	case io.SeekStart:
+		w.pos = offset
+		return offset, nil
+	case io.SeekCurrent:
+		w.pos += offset
+		return offset, nil
+	case io.SeekEnd:
+		w.pos = int64(len(w.buf)) - offset
+		return w.pos, nil
+	default:
+		return 0, errors.New("byteslice.Writer: invalid whence")
+	}
+}
+
+func (w *Writer) Bytes() []byte {
+	return w.buf
+}

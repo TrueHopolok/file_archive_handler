@@ -1,8 +1,10 @@
 package core
 
 import (
+	"bytes"
+	"fah/core/byteslice"
 	"fah/core/index/mapindex"
-	"io"
+	"fah/core/pack"
 )
 
 func (a *Archive) setIndex() {
@@ -15,32 +17,21 @@ func (a *Archive) readFooter() error {
 		return nil
 	}
 
-	buf := make([]byte, a.footerSize)
-	if _, err := a.file.ReadAt(buf, a.footerOffset); err != nil {
-		return err
-	}
-	return a.index.UnmarshalBinary(buf)
-}
-
-func (a *Archive) writeFooter() error {
-	var err error
-	a.footerOffset, err = a.file.Seek(0, io.SeekEnd)
+	buf := byteslice.Writer{}
+	err := pack.Decompress(a.file, &buf, a.footerOffset, a.footerSize)
 	if err != nil {
 		return err
 	}
+	return a.index.UnmarshalBinary(buf.Bytes())
+}
 
-	// the same as footer is empty
-	if a.footerOffset == 0 {
-		return nil
-	}
-
+func (a *Archive) writeFooter() error {
 	buf, err := a.index.MarshalBinary()
 	if err != nil {
 		return err
 	}
-
-	a.footerSize = int64(len(buf))
-	if _, err = a.file.WriteAt(buf, a.footerOffset); err != nil {
+	a.footerOffset, a.footerSize, err = pack.Compress(bytes.NewReader(buf), a.file)
+	if err != nil {
 		return err
 	}
 	return a.file.Sync()
