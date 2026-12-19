@@ -20,8 +20,9 @@ func NewHuffmanEncoder(out io.Writer) *HuffmanEncoder {
 func (e *HuffmanEncoder) Write(p []byte) (n int, err error) {
 	const maxSize = packconst.MaxTransformChunkSize
 	for len(p) > 0 {
-		e.buf = append(e.buf, p[:min(len(p), maxSize-len(e.buf))]...)
-		p = p[min(len(p), maxSize-len(e.buf)):]
+		lim := min(len(p), maxSize-len(e.buf))
+		e.buf = append(e.buf, p[:lim]...)
+		p = p[lim:]
 		if len(e.buf) == maxSize {
 			wrote, err := e.Flush()
 			n += wrote

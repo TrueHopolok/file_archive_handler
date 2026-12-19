@@ -36,7 +36,19 @@ func TestRoundTrip(t *testing.T) {
 	for n := 0; n <= 20; n++ { // short final groups
 		cases = append(cases, text[:n])
 	}
+	// file, err := os.Open("test.bmp")
+	// if err != nil {
+	// 	t.Fatalf("error: %s", err)
+	// }
+	// defer file.Close()
+	// buf, err := io.ReadAll(file)
+	// if err != nil {
+	// 	t.Fatalf("error: %s", err)
+	// }
+	// cases = append(cases, buf)
 	for _, c := range cases {
 		roundTrip(t, c)
 	}
 }
+
+// TODO: add split payload test

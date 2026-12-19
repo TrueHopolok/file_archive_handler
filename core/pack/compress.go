@@ -67,7 +67,7 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker, opts CompressOption) (
 	if _, err = output.Write(header); err != nil {
 		return
 	}
-	size = 1
+	size = HeaderSize
 
 	// 4. Store raw if its better and stop
 	if selectedTransformType == TransformTypeRaw {
@@ -85,7 +85,8 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker, opts CompressOption) (
 	wrapped = huffmanWriter
 
 	// 6. Wrap writer in LZSS
-	wrapped = lzss.NewLZSSEncoder(wrapped)
+	lzssWriter := lzss.NewLZSSEncoder(wrapped)
+	wrapped = lzssWriter
 
 	// 7. Wrap writer in transformation if needed
 	// TODO: add transformation wrapper
@@ -110,6 +111,9 @@ func Compress(input io.ReadSeeker, output io.WriteSeeker, opts CompressOption) (
 			}
 			return
 		}
+	}
+	if err = lzssWriter.Flush(); err != nil {
+		return
 	}
 	if _, err = huffmanWriter.Flush(); err != nil {
 		return

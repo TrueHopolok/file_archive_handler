@@ -13,7 +13,10 @@ const (
 )
 
 type LZSSEncoder struct {
-	out io.Writer
+	out    io.Writer
+	subbuf []byte
+	clean  int
+	closed bool
 }
 
 func hash3(p []byte) uint32 {
@@ -25,15 +28,16 @@ func hash3(p []byte) uint32 {
 
 func NewLZSSEncoder(out io.Writer) *LZSSEncoder {
 	return &LZSSEncoder{
-		out: out,
+		out:    out,
+		subbuf: make([]byte, 1, 25),
+		clean:  8,
+		closed: false,
 	}
 }
 
 func (e *LZSSEncoder) Write(p []byte) (int, error) {
 	lookup := make(map[uint32][]int)
 	buf := make([]byte, 0, packconst.MaxTransformChunkSize)
-	subbuf := make([]byte, 1, 25)
-	clean := 8
 	i, n := 0, len(p)
 	for i < n {
 		bestLen, bestOff := 0, 0
@@ -60,29 +64,29 @@ func (e *LZSSEncoder) Write(p []byte) (int, error) {
 		}
 
 		if bestLen >= 3 {
-			clean--
-			subbuf[0] |= 1 << clean
+			e.clean--
+			e.subbuf[0] |= 1 << e.clean
 			bestOff -= 1
-			subbuf = append(subbuf,
+			e.subbuf = append(e.subbuf,
 				byte(bestOff>>7),
 				(byte(bestOff)<<1)|byte(bestLen>>8),
 				byte(bestLen),
 			)
-			if clean == 0 {
-				buf = append(buf, subbuf...)
-				subbuf = subbuf[:1]
-				subbuf[0] = 0x00
-				clean = 8
+			if e.clean == 0 {
+				buf = append(buf, e.subbuf...)
+				e.subbuf = e.subbuf[:1]
+				e.subbuf[0] = 0x00
+				e.clean = 8
 			}
 
-			clean--
-			// subbuf[0] |= 0 << clean
-			subbuf = append(subbuf, p[i+bestLen])
-			if clean == 0 {
-				buf = append(buf, subbuf...)
-				subbuf = subbuf[:1]
-				subbuf[0] = 0x00
-				clean = 8
+			e.clean--
+			// e.subbuf[0] |= 0 << e.clean
+			e.subbuf = append(e.subbuf, p[i+bestLen])
+			if e.clean == 0 {
+				buf = append(buf, e.subbuf...)
+				e.subbuf = e.subbuf[:1]
+				e.subbuf[0] = 0x00
+				e.clean = 8
 			}
 
 			for j := i; j < i+bestLen+1 && j+3 <= n; j++ {
@@ -91,14 +95,14 @@ func (e *LZSSEncoder) Write(p []byte) (int, error) {
 			}
 			i += bestLen + 1
 		} else {
-			clean--
-			// subbuf[0] |= 0 << clean
-			subbuf = append(subbuf, p[i])
-			if clean == 0 {
-				buf = append(buf, subbuf...)
-				subbuf = subbuf[:1]
-				subbuf[0] = 0x00
-				clean = 8
+			e.clean--
+			// e.subbuf[0] |= 0 << e.clean
+			e.subbuf = append(e.subbuf, p[i])
+			if e.clean == 0 {
+				buf = append(buf, e.subbuf...)
+				e.subbuf = e.subbuf[:1]
+				e.subbuf[0] = 0x00
+				e.clean = 8
 			}
 
 			if i+3 <= n {
@@ -109,10 +113,21 @@ func (e *LZSSEncoder) Write(p []byte) (int, error) {
 		}
 	}
 
-	if clean != 8 {
-		buf = append(buf, subbuf...)
-	}
-
 	_, err := e.out.Write(buf)
 	return len(p), err
+}
+
+func (e *LZSSEncoder) Flush() error {
+	if e.closed {
+		return io.ErrClosedPipe
+	}
+	e.closed = true
+	if e.clean != 8 {
+		_, err := e.out.Write(e.subbuf)
+		e.subbuf = e.subbuf[:1]
+		e.subbuf[0] = 0x00
+		e.clean = 8
+		return err
+	}
+	return nil
 }
