@@ -3,38 +3,79 @@
 This file contains list of all commands.
 It is used for planning, development and as a todo list.
 
-### help
+```
+    add      adds given file into the archive
+    compact  remove dead space from the archive
+    create   creates a new empty archive
+    delete   removes entry from the archive
+    extract  extracts given entry into new file
+    list     prints all entries in the archive
+    search   searches entries that satisfy the query
+    version  print FAH version
+```
 
-Lists all commands and their usage + examples.
+### add
 
-### <archive> add <path>
+aliases: [add insert]
+usage: fah add <archive> <file> <name>
 
-`alias: insert`
+Given the archive and file paths,
+adds file as entry into the archive with given name
+as entry identifier.
 
-Adds a file specified by the <path> into the archive.
+Insert into <archive> what <file> under which <name>.
 
-### <archive> list
+## compact
 
-`alias: ls`
+aliases: [compact pack]
+usage: fah compact <archive>
 
-Lists all files in the archive.
+Given the archive path compacts its contents by
+removing all dead space from the archive.
 
-EXTRA: can also add search from find to make traversal similar to file system e.g. `2026-10-12*`.
+### create
 
-### <archive> find <name>
+aliases: [create init]
+usage: fah create <archive>
 
-Finds and reports entry with <name> if it exists in the archive.
+Given the archive path, create a new file.
+Fills it with default metadata. For it it be used by the system later.
 
-EXTRA: <name> becomes a <substr> that is used for search allowing also a `*` special symbol.
+### delete
 
-### <archive> extract <name> <output_path>
+aliases: [delete remove rm]
+usage: fah delete <archive> <name>
 
-Finds and extracts entry with <name> if it exists in the archive.
+Given archive removes given entry from the archive.
 
-EXTRA: updates similar to `find` cmd.
+### extract
 
-### <archive> delete <name>
+aliases: [extract get]
+usage: fah extract <archive> <file> <name>
 
-`alias: remove`
+Given the archive and entry name extracts the file stored under that entry name.
+The extracted file saved to the given file path.
 
-Deletes entry with <name> from the archive.
+Extract from <archive> to <file> what <name>.
+
+### list
+
+aliases: [list all]
+usage: fah list <archive>
+
+Given archive prints all entries that exist in the archive.
+
+### search
+
+aliases: [search find]
+usage: fah search <archive> <query>
+
+Given archive and query, searches all entries in the archive,
+that satisfy given query.
+
+### version
+
+aliases: [version ver]
+usage: fah version
+
+Version prints the version the executable has.

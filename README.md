@@ -27,13 +27,26 @@ The index itself will also be stored in a compressed format to reduce its storag
 Initially, the system will provide only a CLI. A GUI may be developed later, but it is not part of the initial implementation.
 
 All commands will use a single executable, named `fah` by default.
+For list of all commands see [CMD_LIST.md](./CMD_LIST.md).
 
-Commands:
+Usage example:
 
-- `fah help` - Lists all available commands and explains their functionality.
-- `fah create <archive_name>` - Creates an empty archive.
-- `fah add <archive_name> <file_path>` - Adds a file to the specified archive.
-- `fah search <archive_name> <file_entry>` - Retrieves and decompresses a specified file from the archive.
-- `fah list <archive_name>` - Lists all files contained in the archive.
-- `fah delete <archive_name> <file_entry>` - Removes a specified file from the archive. Does nothing if the entry does not exist.
-- `fah extract <archive_name>` - Extracts the archive contents as regular files or a ZIP archive. This functionality will be implemented at a later stage.
+```sh
+# create an archive named `arch.fah`
+$ fah create arch.fah
+Successfully created archive: test/arch.fah
+
+# add file into the archive
+$ fah add arch.fah input.bmp image
+Successfully inserted new entry into archive.
+ archive: arch.fah
+ file: input.bmp
+ entry: image
+
+# list all entries in the archive
+$ fah list arch.fah
+Found 1 entries in the archive.
+archive: arch.fah
+entries:
+ image
+```

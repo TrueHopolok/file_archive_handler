@@ -8,15 +8,24 @@ import (
 	"os"
 )
 
-const LogFilePath = "logs/cli.log"
+const LogFileDirs = "logs/"
+const LogFileName = "cli.log"
+const LogFilePath = LogFileDirs + LogFileName
 
 const MaxLogFileSize = 1 * 1024 * 1024 // 1 MB
 
 func main() {
+	err := os.MkdirAll(LogFileDirs, os.ModePerm)
+	if err != nil {
+		slog.Error("ensuring directories for logs exist", "path", LogFileDirs, "err", err)
+		fmt.Printf("Failed to get log file stats.\nerror: %s", err)
+		return
+	}
+
 	// Potentially truncate log file if too large
 	info, err := os.Stat(LogFilePath)
 	if err != nil && !os.IsNotExist(err) {
-		slog.Error("getting log file stats failed", "file", "log file", "err", err)
+		slog.Error("getting log file stats failed", "file", LogFilePath, "err", err)
 		fmt.Printf("Failed to get log file stats.\nerror: %s", err)
 		return
 	}
