@@ -42,5 +42,10 @@ func (c VersionCommand) Execute() {
 		return
 	}
 
-	fmt.Printf("cli-version: %s\ncore-version: %s", build.CliVersion, build.CoreVersion)
+	fmt.Printf(
+		"global-version: %-7s\n   cli-version: %-7s\n  core-version: %-7s",
+		build.GlobalVersion,
+		build.CliVersion,
+		build.CoreVersion,
+	)
 }

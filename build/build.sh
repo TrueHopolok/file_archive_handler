@@ -6,8 +6,11 @@ zipit() {
   fi
 }
 
-CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 go build -o build/cli/linux/fah       fah/cli
-CGO_ENABLED=0 GOOS=windows GOARCH=amd64 go build -o build/cli/windows/fah.exe fah/cli
+CGO_ENABLED=0 GOOS=linux   GOARCH=amd64 \
+go build -o build/cli/linux/fah       -ldflags "-X 'fah/build.ShortLogsFlag=false'" fah/cli
+
+CGO_ENABLED=0 GOOS=windows GOARCH=amd64 \
+go build -o build/cli/windows/fah.exe -ldflags "-X 'fah/build.ShortLogsFlag=false'" fah/cli
 
 zipit build/cli/fah-cli-linux-amd64.zip   build/cli/linux/fah
 zipit build/cli/fah-cli-windows-amd64.zip build/cli/windows/fah.exe
