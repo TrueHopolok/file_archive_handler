@@ -1,8 +1,9 @@
 package core
 
 import (
-	"fah/core/index"
 	"os"
+
+	"github.com/TrueHopolok/fah/core/index"
 )
 
 // Archive is a wrapper structure for a os.File to be passed as an argument in `core` package.

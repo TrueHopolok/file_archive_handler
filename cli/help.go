@@ -1,11 +1,12 @@
 package main
 
 import (
-	"fah/cli/cmdutil"
 	"fmt"
 	"log/slog"
 	"os"
 	"sort"
+
+	"github.com/TrueHopolok/fah/cli/cmdutil"
 )
 
 type HelpCommand struct{}

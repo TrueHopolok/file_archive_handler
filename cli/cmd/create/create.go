@@ -1,12 +1,13 @@
 package create
 
 import (
-	"fah/cli/cmdutil"
-	"fah/core"
 	"fmt"
 	"log/slog"
 	"os"
 	"strings"
+
+	"github.com/TrueHopolok/fah/cli/cmdutil"
+	"github.com/TrueHopolok/fah/core"
 )
 
 const DefaultArchiveFileExtension = "fah"

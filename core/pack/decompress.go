@@ -2,9 +2,10 @@ package pack
 
 import (
 	"errors"
-	"fah/core/pack/huffman"
-	"fah/core/pack/lzss"
 	"io"
+
+	"github.com/TrueHopolok/fah/core/pack/huffman"
+	"github.com/TrueHopolok/fah/core/pack/lzss"
 )
 
 /*

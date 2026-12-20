@@ -1,10 +1,11 @@
 package core
 
 import (
-	"fah/core/pack"
 	"io"
 	"math/rand/v2"
 	"os"
+
+	"github.com/TrueHopolok/fah/core/pack"
 )
 
 const (

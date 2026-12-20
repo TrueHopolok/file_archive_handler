@@ -1,6 +1,6 @@
 package mapindex_test
 
-import "fah/core/index/mapindex"
+import "github.com/TrueHopolok/fah/core/index/mapindex"
 
 // Generated via `generate_data_test.py`
 var TestData = mapindex.MapIndex{

@@ -2,11 +2,12 @@ package delete
 
 import (
 	"errors"
-	"fah/cli/cmdutil"
-	"fah/core"
 	"fmt"
 	"log/slog"
 	"os"
+
+	"github.com/TrueHopolok/fah/cli/cmdutil"
+	"github.com/TrueHopolok/fah/core"
 )
 
 type DeleteCommand struct{}

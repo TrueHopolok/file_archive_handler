@@ -3,9 +3,10 @@ package lzss_test
 import (
 	"bytes"
 	"crypto/rand"
-	"fah/core/pack/lzss"
 	"io"
 	"testing"
+
+	"github.com/TrueHopolok/fah/core/pack/lzss"
 )
 
 func roundTrip(t *testing.T, in []byte) {

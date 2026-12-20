@@ -1,15 +1,15 @@
 package main
 
 import (
-	"fah/cli/cmd"
-	"fah/cli/cmd/add"
-	"fah/cli/cmd/compact"
-	"fah/cli/cmd/create"
-	"fah/cli/cmd/delete"
-	"fah/cli/cmd/extract"
-	"fah/cli/cmd/list"
-	"fah/cli/cmd/version"
-	"fah/cli/search"
+	"github.com/TrueHopolok/fah/cli/cmd"
+	"github.com/TrueHopolok/fah/cli/cmd/add"
+	"github.com/TrueHopolok/fah/cli/cmd/compact"
+	"github.com/TrueHopolok/fah/cli/cmd/create"
+	"github.com/TrueHopolok/fah/cli/cmd/delete"
+	"github.com/TrueHopolok/fah/cli/cmd/extract"
+	"github.com/TrueHopolok/fah/cli/cmd/list"
+	"github.com/TrueHopolok/fah/cli/cmd/version"
+	"github.com/TrueHopolok/fah/cli/search"
 )
 
 // CommandList is entire list of commands that currently available in the CLI.

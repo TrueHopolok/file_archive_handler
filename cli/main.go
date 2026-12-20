@@ -1,11 +1,12 @@
 package main
 
 import (
-	"fah/build"
-	"fah/cli/cmdutil"
 	"fmt"
 	"log/slog"
 	"os"
+
+	"github.com/TrueHopolok/fah/build"
+	"github.com/TrueHopolok/fah/cli/cmdutil"
 )
 
 const LogFileDirs = "logs/"

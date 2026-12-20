@@ -2,9 +2,10 @@ package pack
 
 import (
 	"errors"
-	"fah/core/pack/transformation/deltatransform"
 	"io"
 	"strings"
+
+	"github.com/TrueHopolok/fah/core/pack/transformation/deltatransform"
 )
 
 const (

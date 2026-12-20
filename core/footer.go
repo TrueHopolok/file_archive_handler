@@ -2,9 +2,10 @@ package core
 
 import (
 	"bytes"
-	"fah/core/byteslice"
-	"fah/core/index/mapindex"
-	"fah/core/pack"
+
+	"github.com/TrueHopolok/fah/core/byteslice"
+	"github.com/TrueHopolok/fah/core/index/mapindex"
+	"github.com/TrueHopolok/fah/core/pack"
 )
 
 func (a *Archive) setIndex() {

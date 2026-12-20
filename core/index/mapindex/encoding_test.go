@@ -1,9 +1,10 @@
 package mapindex_test
 
 import (
-	"fah/core/index/mapindex"
 	"reflect"
 	"testing"
+
+	"github.com/TrueHopolok/fah/core/index/mapindex"
 )
 
 func TestEncoding(t *testing.T) {

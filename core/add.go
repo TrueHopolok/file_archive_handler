@@ -1,8 +1,9 @@
 package core
 
 import (
-	"fah/core/pack"
 	"io"
+
+	"github.com/TrueHopolok/fah/core/pack"
 )
 
 type EntryOptions struct {
