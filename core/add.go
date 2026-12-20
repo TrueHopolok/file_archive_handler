@@ -6,8 +6,12 @@ import (
 )
 
 type EntryOptions struct {
-	File      io.ReadSeeker
-	Name      string
+	File io.ReadSeeker
+	Name string
+
+	// Accepts both file extension and path
+	// since in any way the value is transformed
+	// to file extension inside.
 	Extension string
 }
 
@@ -29,9 +33,7 @@ func (a *Archive) Add(entry EntryOptions) error {
 	}
 
 	// Get entry info, compress it and append to archive
-	entryPos, entrySize, err := pack.Compress(entry.File, a.file, pack.CompressOption{
-		FileType: pack.GetFileType(entry.Extension),
-	})
+	entryPos, entrySize, err := pack.Compress(entry.File, a.file, pack.GetFileType(entry.Extension))
 	if err != nil {
 		return err
 	}

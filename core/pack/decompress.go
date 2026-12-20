@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fah/core/pack/huffman"
 	"fah/core/pack/lzss"
-	"fah/core/pack/packconst"
 	"io"
 )
 
@@ -24,7 +23,7 @@ Algorithm for decompression works in this way:
  3. Apply Static Huffman reader wrapper on the `input`.
  4. Apply LZ77 reader wrapper on the `input` (stacking previous wrapping).
  5. Apply selected transformation or none reader wrapper on the `input` (stacking previous wrappings together).
- 6. Continuously read from wrapped `input` in `packconst.MaxTransformChunkSize`, then writing into `output`.
+ 6. Continuously read from wrapped `input` in `transformChunkSize`, then writing into `output`.
 */
 func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size int64) error {
 	if offset < 0 || size < 0 {
@@ -38,16 +37,16 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 	}
 
 	// 1. Read header
-	header := make([]byte, HeaderSize)
+	header := make([]byte, headerSize)
 	if _, err := input.Read(header); err != nil {
 		return err
 	}
-	selectedTransform := header[0]
-	size -= HeaderSize
+	selectedTransformType := header[0]
+	size -= headerSize
 
 	// 2. Read it raw, since no compression was done
-	if selectedTransform == TransformTypeRaw {
-		return Move(input, output, offset+HeaderSize, size)
+	if selectedTransformType == transformTypeRaw {
+		return Move(input, output, offset+headerSize, size)
 	}
 
 	//? `input` now will be able to be wrapped in Readers
@@ -61,10 +60,13 @@ func Decompress(input io.ReadSeeker, output io.WriteSeeker, offset int64, size i
 	wrapped = lzss.NewLZSSDecoder(wrapped)
 
 	// 5. Wrap reader in transform if needed
-	// TODO: add transformation wrapper
+	wrapped, err := readerTransformWrap(wrapped, selectedTransformType)
+	if err != nil {
+		return err
+	}
 
 	// 6. Read wrapped reader and write in output
-	buf := make([]byte, packconst.MaxTransformChunkSize)
+	buf := make([]byte, transformChunkSize)
 	for running := true; running; {
 		n, err := wrapped.Read(buf)
 		if err != nil {

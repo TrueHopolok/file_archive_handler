@@ -1,9 +1,10 @@
 package huffman
 
 import (
-	"fah/core/pack/packconst"
 	"io"
 )
+
+const HuffmanChunkSize = 64 * 1024 // 64 KB
 
 type HuffmanEncoder struct {
 	out io.Writer
@@ -13,12 +14,12 @@ type HuffmanEncoder struct {
 func NewHuffmanEncoder(out io.Writer) *HuffmanEncoder {
 	return &HuffmanEncoder{
 		out: out,
-		buf: make([]byte, 0, packconst.MaxTransformChunkSize),
+		buf: make([]byte, 0, HuffmanChunkSize),
 	}
 }
 
 func (e *HuffmanEncoder) Write(p []byte) (n int, err error) {
-	const maxSize = packconst.MaxTransformChunkSize
+	const maxSize = HuffmanChunkSize
 	for len(p) > 0 {
 		lim := min(len(p), maxSize-len(e.buf))
 		e.buf = append(e.buf, p[:lim]...)
@@ -44,7 +45,7 @@ func (e *HuffmanEncoder) Flush() (n int, err error) {
 	tree := buildHuffmanTree(freq, false)
 	codes := buildCodesMap(tree)
 
-	output := make([]byte, 256+4, packconst.MaxTransformChunkSize)
+	output := make([]byte, 256+4, HuffmanChunkSize)
 	for b, c := range codes {
 		output[b] = byte(c.size)
 	}

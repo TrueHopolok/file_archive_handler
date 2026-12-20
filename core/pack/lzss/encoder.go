@@ -2,7 +2,6 @@ package lzss
 
 import (
 	"errors"
-	"fah/core/pack/packconst"
 	"io"
 )
 
@@ -37,7 +36,7 @@ func NewLZSSEncoder(out io.Writer) *LZSSEncoder {
 
 func (e *LZSSEncoder) Write(p []byte) (int, error) {
 	lookup := make(map[uint32][]int)
-	buf := make([]byte, 0, packconst.MaxTransformChunkSize)
+	buf := make([]byte, 0, LZSSWindowSize)
 	i, n := 0, len(p)
 	for i < n {
 		bestLen, bestOff := 0, 0

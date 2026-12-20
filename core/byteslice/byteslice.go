@@ -5,18 +5,18 @@ import (
 	"io"
 )
 
-type Writer struct {
+type WriteSeeker struct {
 	buf []byte
 	pos int64
 }
 
-func (w *Writer) Write(data []byte) (int, error) {
+func (w *WriteSeeker) Write(data []byte) (int, error) {
 	w.buf = append(w.buf[:w.pos], data...)
 	w.pos = int64(len(w.buf))
 	return len(data), nil
 }
 
-func (w *Writer) Seek(offset int64, whence int) (int64, error) {
+func (w *WriteSeeker) Seek(offset int64, whence int) (int64, error) {
 	if offset < 0 || int64(len(w.buf)) < offset {
 		return 0, errors.New("byteslice.Writer: invalid offset")
 	}
@@ -35,6 +35,6 @@ func (w *Writer) Seek(offset int64, whence int) (int64, error) {
 	}
 }
 
-func (w *Writer) Bytes() []byte {
+func (w *WriteSeeker) Bytes() []byte {
 	return w.buf
 }

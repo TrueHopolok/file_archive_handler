@@ -2,12 +2,11 @@ package pack
 
 import (
 	"errors"
-	"fah/core/pack/packconst"
 	"io"
 )
 
 /*
-Move takes `input`, seeks `offset` from `io.SeekStart`, reads `size` in chunks with size up to `packconst.MaxMoveChunkSize`
+Move takes `input`, seeks `offset` from `io.SeekStart`, reads `size` in chunks with size up to `moveChunkSize`
 and appends the chunks at the end of `output`.
 
 Used in compact command to move an entry block from old archive into the new temporary one by appending block at the end of archive.
@@ -25,9 +24,9 @@ func Move(input io.ReadSeeker, output io.WriteSeeker, offset int64, size int64) 
 		return err
 	}
 
-	buf := make([]byte, packconst.MaxMoveChunkSize)
+	buf := make([]byte, moveChunkSize)
 	for running := true; running && size > 0; {
-		chunkSize := min(size, packconst.MaxMoveChunkSize)
+		chunkSize := min(size, moveChunkSize)
 		size -= chunkSize
 		n, err := input.Read(buf[:chunkSize])
 		if err != nil {

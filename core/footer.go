@@ -17,7 +17,7 @@ func (a *Archive) readFooter() error {
 		return nil
 	}
 
-	buf := byteslice.Writer{}
+	buf := byteslice.WriteSeeker{}
 	err := pack.Decompress(a.file, &buf, a.footerOffset, a.footerSize)
 	if err != nil {
 		return err
@@ -30,9 +30,7 @@ func (a *Archive) writeFooter() error {
 	if err != nil {
 		return err
 	}
-	a.footerOffset, a.footerSize, err = pack.Compress(bytes.NewReader(buf), a.file, pack.CompressOption{
-		FileType: pack.FileTypeIndex,
-	})
+	a.footerOffset, a.footerSize, err = pack.Compress(bytes.NewReader(buf), a.file, pack.FileTypeIndex)
 	if err != nil {
 		return err
 	}
