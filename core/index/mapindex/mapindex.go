@@ -60,10 +60,11 @@ func (i *MapIndex) Add(entry string, pos int64, size int64) error {
 	return nil
 }
 
-func (i *MapIndex) Delete(entry string) error {
-	if _, found := (*i)[entry]; !found {
-		return errors.New("MapIndex.Delete(): entry in the map index does not exist")
+func (i *MapIndex) Delete(entry string) (int64, error) {
+	val, found := (*i)[entry]
+	if !found {
+		return 0, errors.New("MapIndex.Delete(): entry in the map index does not exist")
 	}
 	delete((*i), entry)
-	return nil
+	return val.Size, nil
 }

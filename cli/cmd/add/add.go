@@ -71,11 +71,13 @@ func (c AddCommand) Execute() {
 	entryName := os.Args[4]
 	logger = logger.With("name", entryName)
 
-	if err := archive.Add(core.EntryOptions{
-		File:      file,
-		Name:      entryName,
-		Extension: filePath,
-	}); err != nil {
+	deadSpace, err := archive.Add(core.AddEntryOptions{
+		FileStream:  file,
+		EntryName:   entryName,
+		FileName:    filePath,
+		CompactFlag: core.CFlagAutomaticCompact,
+	})
+	if err != nil {
 		if errors.Is(err, core.ErrorAlreadyExist) {
 			logger.Warn("failed insertion", "err", err)
 		} else {
@@ -85,9 +87,10 @@ func (c AddCommand) Execute() {
 		return
 	}
 	fmt.Printf(
-		"Successfully inserted new entry into archive.\n archive: %s\n file: %s\n entry: %s",
+		"Successfully inserted new entry into archive.\n archive: %s\n file: %s\n entry: %s\n DS: %2.3f%%",
 		archivePath,
 		filePath,
 		entryName,
+		deadSpace*100,
 	)
 }

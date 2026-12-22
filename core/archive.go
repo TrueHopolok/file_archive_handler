@@ -13,6 +13,7 @@ type Archive struct {
 	isFlagSecond bool // the origin of `footerOffset` and `footerSize`
 	footerOffset int64
 	footerSize   int64
+	usedSpace    int64 // how much space is actually being used
 
 	index index.FilesIndex
 }

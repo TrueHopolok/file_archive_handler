@@ -9,6 +9,21 @@ import (
 )
 
 const (
+	// Standard behavior.
+	// If dead space occupies 50% of the archive space
+	// compact will be performed at the end of the operation.
+	CFlagAutomaticCompact int = iota
+
+	// Forces compact operation to happen
+	// ignoring the dead space percentage.
+	CFlagForceCompact
+
+	// Forces skip of the compact operation
+	// ignoring the dead space percentage.
+	CFlagForceFast
+)
+
+const (
 	alphabet       = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789"
 	alphabetLength = len(alphabet)
 	suffixSize     = 10

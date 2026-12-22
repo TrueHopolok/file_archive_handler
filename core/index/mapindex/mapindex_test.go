@@ -129,7 +129,7 @@ func TestDelete(t *testing.T) {
 			t.Fatalf("did not found real entry: %s", entry)
 		}
 
-		err := TestData.Delete(entry)
+		_, err := TestData.Delete(entry)
 		if err != nil {
 			t.Fatalf("deletion error: %s", err)
 		}

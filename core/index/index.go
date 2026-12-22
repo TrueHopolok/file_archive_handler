@@ -31,5 +31,6 @@ type FilesIndex interface {
 	// Delete removes entry from the index.
 	//
 	// Returns an error if something went wrong or such entry does not exist.
-	Delete(entry string) error
+	// Additionally returns the size of deleted entry for auto compact feature.
+	Delete(entry string) (int64, error)
 }

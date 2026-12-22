@@ -58,7 +58,11 @@ func (c DeleteCommand) Execute() {
 	entryName := os.Args[3]
 	logger = logger.With("name", entryName)
 
-	if err := archive.Delete(entryName); err != nil {
+	deadRate, err := archive.Delete(core.DeleteEntryOptions{
+		EntryName:   entryName,
+		CompactFlag: core.CFlagAutomaticCompact,
+	})
+	if err != nil {
 		if errors.Is(err, core.ErrorNotFound) {
 			logger.Warn("failed deletion", "err", err)
 		} else {
@@ -68,8 +72,9 @@ func (c DeleteCommand) Execute() {
 		return
 	}
 	fmt.Printf(
-		"Successfully deleted the entry from the archive.\n archive: %s\n entry: %s",
+		"Successfully deleted the entry from the archive.\n archive: %s\n entry: %s\n DS: %2.3f%%",
 		archivePath,
 		entryName,
+		deadRate*100,
 	)
 }
