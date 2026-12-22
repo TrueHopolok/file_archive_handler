@@ -63,3 +63,14 @@ func CheckFileClose(logger *slog.Logger, fileName string, err error) {
 		os.Exit(0)
 	}
 }
+
+func HandleDeadSpace(deadRate float64) {
+	if deadRate == 0 {
+		fmt.Print("\nArchive is compressed now")
+	} else if deadRate > 0.3 {
+		fmt.Printf(`
+
+Dead space rate against usable space is %2.3f%%
+Be aware that insertion and deletion may cause compact operation to automatically trigger`, deadRate*100)
+	}
+}

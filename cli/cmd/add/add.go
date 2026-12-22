@@ -95,7 +95,7 @@ Run "fah help %s" for usage.`, os.Args[1])
 	entryName := os.Args[4]
 	logger = logger.With("name", entryName)
 
-	deadSpace, err := archive.Add(core.AddEntryOptions{
+	deadRate, err := archive.Add(core.AddEntryOptions{
 		FileStream:  file,
 		EntryName:   entryName,
 		FileName:    filePath,
@@ -111,10 +111,11 @@ Run "fah help %s" for usage.`, os.Args[1])
 		return
 	}
 	fmt.Printf(
-		"Successfully inserted new entry into archive.\n archive: %s\n file: %s\n entry: %s\n DS: %2.3f%%",
+		"Successfully inserted new entry into archive.\n archive: %s\n file: %s\n entry: %s",
 		archivePath,
 		filePath,
 		entryName,
-		deadSpace*100,
 	)
+
+	cmdutil.HandleDeadSpace(deadRate)
 }

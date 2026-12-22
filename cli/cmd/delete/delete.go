@@ -96,9 +96,10 @@ Run "fah help %s" for usage.`, os.Args[1])
 		return
 	}
 	fmt.Printf(
-		"Successfully deleted the entry from the archive.\n archive: %s\n entry: %s\n DS: %2.3f%%",
+		"Successfully deleted the entry from the archive.\n archive: %s\n entry: %s",
 		archivePath,
 		entryName,
-		deadRate*100,
 	)
+
+	cmdutil.HandleDeadSpace(deadRate)
 }
