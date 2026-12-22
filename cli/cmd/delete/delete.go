@@ -29,20 +29,44 @@ func (c DeleteCommand) Brief() string {
 }
 
 func (c DeleteCommand) Usage() string {
-	return "<archive> <name>"
+	return "<archive> <name> [compact]"
 }
 
 func (c DeleteCommand) Description() string {
-	return `Given archive removes given entry from the archive.`
+	return `Given archive removes given entry from the archive.
+
+By default the compact operation may be performed if dead space
+that occupies the archive reached above 50%.
+This behavior can be changed by providing extra flag.
+
+The [compact] is optional flag that can be passed into the command.
+Flags are:
+	--compact: force compact operation to happen after insertion happens;
+	--fast: force compact operation to be skipped after insertion happens;`
 }
 
 func (c DeleteCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsAmount(2); err != nil {
+	if err := cmdutil.AssertArgsRange(2, 3); err != nil {
 		logger.Warn("invalid args amount", "err", err)
 		cmdutil.InvalidArgsAmount()
 		return
+	}
+
+	compactFlag := core.CFlagAutomaticCompact
+	if len(os.Args) == 5 {
+		switch os.Args[4] {
+		case "--compact":
+			compactFlag = core.CFlagForceCompact
+		case "--fast":
+			compactFlag = core.CFlagForceFast
+		default:
+			logger.Warn("bad flag", "flag", os.Args[4])
+			fmt.Printf(`Unrecognized [compact] flag
+Run "fah help %s" for usage.`, os.Args[1])
+			return
+		}
 	}
 
 	archivePath := os.Args[2]
@@ -60,7 +84,7 @@ func (c DeleteCommand) Execute() {
 
 	deadRate, err := archive.Delete(core.DeleteEntryOptions{
 		EntryName:   entryName,
-		CompactFlag: core.CFlagAutomaticCompact,
+		CompactFlag: compactFlag,
 	})
 	if err != nil {
 		if errors.Is(err, core.ErrorNotFound) {

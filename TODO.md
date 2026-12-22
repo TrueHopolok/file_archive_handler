@@ -1,7 +1,6 @@
 High priority:
 
-1. Update cli to include flags e.g. --compact or --fast
-2. Add testing
+1. Add testing
 
 Medium priority:
 
