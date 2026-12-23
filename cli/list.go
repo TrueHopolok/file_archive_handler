@@ -8,8 +8,8 @@ import (
 	"github.com/TrueHopolok/fah/cli/cmd/delete"
 	"github.com/TrueHopolok/fah/cli/cmd/extract"
 	"github.com/TrueHopolok/fah/cli/cmd/list"
+	"github.com/TrueHopolok/fah/cli/cmd/search"
 	"github.com/TrueHopolok/fah/cli/cmd/version"
-	"github.com/TrueHopolok/fah/cli/search"
 )
 
 // CommandList is entire list of commands that currently available in the CLI.
