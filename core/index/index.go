@@ -1,6 +1,10 @@
 package index
 
-import "encoding"
+import (
+	"encoding"
+
+	"github.com/TrueHopolok/fah/core/index/mapindex"
+)
 
 type FilesIndex interface {
 	encoding.BinaryMarshaler
@@ -33,4 +37,8 @@ type FilesIndex interface {
 	// Returns an error if something went wrong or such entry does not exist.
 	// Additionally returns the size of deleted entry for auto compact feature.
 	Delete(entry string) (int64, error)
+}
+
+func GetCurrentIndex() FilesIndex {
+	return &mapindex.MapIndex{}
 }

@@ -4,12 +4,12 @@ import (
 	"bytes"
 
 	"github.com/TrueHopolok/fah/core/byteslice"
-	"github.com/TrueHopolok/fah/core/index/mapindex"
+	"github.com/TrueHopolok/fah/core/index"
 	"github.com/TrueHopolok/fah/core/pack"
 )
 
 func (a *Archive) setIndex() {
-	a.index = &mapindex.MapIndex{}
+	a.index = index.GetCurrentIndex()
 }
 
 func (a *Archive) readFooter() error {
