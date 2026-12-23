@@ -3,7 +3,6 @@ package byteslice_test
 import (
 	"bytes"
 	"io"
-	"slices"
 	"testing"
 
 	"github.com/TrueHopolok/fah/core/byteslice"
@@ -64,7 +63,7 @@ func TestByteSlice(t *testing.T) {
 				}
 				want = append(want, ti...)
 			}
-			if !slices.Equal(w.Bytes(), want) {
+			if !bytes.Equal(w.Bytes(), want) {
 				t.Fatalf("test: %s\nwrites results differ", t.Name())
 			}
 			offset, err := w.Seek(0, io.SeekEnd)
@@ -87,7 +86,7 @@ func TestByteSlice(t *testing.T) {
 					t.Fatalf("test: %s\ngot overwrite err: %s", t.Name(), err)
 				}
 			}
-			if !slices.Equal(w.Bytes(), want) {
+			if !bytes.Equal(w.Bytes(), want) {
 				t.Fatalf("test: %s\noverwrites results differ", t.Name())
 			}
 		})
