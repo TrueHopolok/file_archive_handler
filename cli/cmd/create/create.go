@@ -25,6 +25,10 @@ func (c CreateCommand) Aliases() []string {
 	}
 }
 
+func (c CreateCommand) ArgsAmount() int {
+	return 1
+}
+
 func (c CreateCommand) Brief() string {
 	return "creates a new empty archive"
 }
@@ -41,13 +45,15 @@ Fills it with default metadata. For it it be used by the system later.`
 func (c CreateCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsAmount(1); err != nil {
-		logger.Warn("invalid args amount", "err", err)
-		cmdutil.InvalidArgsAmount()
+	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
+		return
+	}
+	args := os.Args[2:]
+	if !cmdutil.AssertArgsAmount(logger, c, args) {
 		return
 	}
 
-	filePath := os.Args[2]
+	filePath := args[0]
 	fileParts := strings.Split(filePath, ".")
 	if partsCount := len(fileParts); fileParts[partsCount-1] != DefaultArchiveFileExtension {
 		filePath = filePath + "." + DefaultArchiveFileExtension

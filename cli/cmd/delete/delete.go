@@ -2,6 +2,7 @@ package delete
 
 import (
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -24,52 +25,62 @@ func (c DeleteCommand) Aliases() []string {
 	}
 }
 
+func (c DeleteCommand) ArgsAmount() int {
+	return 2
+}
+
 func (c DeleteCommand) Brief() string {
 	return "removes entry from the archive"
 }
 
 func (c DeleteCommand) Usage() string {
-	return "<archive> <name> [compact]"
+	return "<archive> <name>"
 }
 
 func (c DeleteCommand) Description() string {
 	return `Given archive removes given entry from the archive.
 
-By default the compact operation may be performed if dead space
-that occupies the archive reached above 50%.
-This behavior can be changed by providing extra flag.
+Optional flags:
+	--fast: skips compact operation (exclude --compact)
+	--compact: forces compact operation (exclude --fast)
 
-The [compact] is optional flag that can be passed into the command.
-Flags are:
-	--compact: force compact operation to happen after insertion happens;
-	--fast: force compact operation to be skipped after insertion happens;`
+For more info about compact operation use "fah help compact".
+
+Remove from <archive> entry under <name> name.`
 }
 
 func (c DeleteCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsRange(2, 3); err != nil {
-		logger.Warn("invalid args amount", "err", err)
-		cmdutil.InvalidArgsAmount()
+	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
+		return
+	}
+	fs := flag.NewFlagSet("", flag.ContinueOnError)
+	fsFast := fs.Bool("fast", false, "force compact operation to happen after insertion happens")
+	fsCompact := fs.Bool("compact", false, "force compact operation to be skipped after insertion happens")
+	args, err := cmdutil.ParseMixed(fs, os.Args[2:])
+	if err != nil {
+		logger.Warn("invalid flags", "err", err)
+		cmdutil.InvalidFlags()
+		return
+	}
+	if !cmdutil.AssertArgsAmount(logger, c, args) {
 		return
 	}
 
+	// Determine compact flag value
 	compactFlag := core.CFlagAutomaticCompact
-	if len(os.Args) == 5 {
-		switch os.Args[4] {
-		case "--compact":
-			compactFlag = core.CFlagForceCompact
-		case "--fast":
-			compactFlag = core.CFlagForceFast
-		default:
-			logger.Warn("bad flag", "flag", os.Args[4])
-			fmt.Printf(`Unrecognized [compact] flag
-Run "fah help %s" for usage.`, os.Args[1])
-			return
-		}
+	if *fsFast && *fsCompact {
+		logger.Warn("too many compact flags")
+		cmdutil.InvalidCompactFlagCombo()
+		return
+	} else if *fsFast {
+		compactFlag = core.CFlagForceFast
+	} else if *fsCompact {
+		compactFlag = core.CFlagForceCompact
 	}
 
-	archivePath := os.Args[2]
+	archivePath := args[0]
 	archive, err := core.Open(archivePath)
 	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
 		return
@@ -79,7 +90,7 @@ Run "fah help %s" for usage.`, os.Args[1])
 	}()
 	logger = logger.With("archive", archivePath)
 
-	entryName := os.Args[3]
+	entryName := args[1]
 	logger = logger.With("name", entryName)
 
 	deadRate, err := archive.Delete(core.DeleteEntryOptions{

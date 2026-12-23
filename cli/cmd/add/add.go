@@ -2,6 +2,7 @@ package add
 
 import (
 	"errors"
+	"flag"
 	"fmt"
 	"log/slog"
 	"os"
@@ -23,56 +24,68 @@ func (c AddCommand) Aliases() []string {
 	}
 }
 
+func (c AddCommand) ArgsAmount() int {
+	return 2
+}
+
 func (c AddCommand) Brief() string {
 	return "adds given file into the archive"
 }
 
 func (c AddCommand) Usage() string {
-	return "<archive> <file> <name> [compact]"
+	return "<archive> <file>"
 }
 
 func (c AddCommand) Description() string {
 	return `Given the archive and file paths,
-adds file as entry into the archive with given name
+adds file as entry into the archive with given file name
 as entry identifier.
 
-By default the compact operation may be performed if dead space
-that occupies the archive reached above 50%.
-This behavior can be changed by providing extra flag.
+Optional flags:
+	--name: specify under which name entry will be stored
+	--fast: skips compact operation (exclude --compact)
+	--compact: forces compact operation (exclude --fast)
 
-The [compact] is optional flag that can be passed into the command.
-Flags are:
-	--compact: force compact operation to happen after insertion happens;
-	--fast: force compact operation to be skipped after insertion happens;
+For more info about compact operation use "fah help compact".
 
-Insert into <archive> what <file> under which <name>.`
+Insert into <archive> what <file>.`
 }
 
 func (c AddCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsRange(3, 4); err != nil {
-		logger.Warn("invalid args amount", "err", err)
-		cmdutil.InvalidArgsAmount()
+	// Parse all arguments and parameters
+	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
+		return
+	}
+	fs := flag.NewFlagSet("", flag.ContinueOnError)
+	fsFast := fs.Bool("fast", false, "force compact operation to be skipped after insertion happens")
+	fsCompact := fs.Bool("compact", false, "force compact operation to happen after insertion happens")
+	nameFlag := fs.String("name", "", "name which entry will be store, by default it is given file name")
+	args, err := cmdutil.ParseMixed(fs, os.Args[2:])
+	if err != nil {
+		logger.Warn("invalid flags", "err", err)
+		cmdutil.InvalidFlags()
+		return
+	}
+	if !cmdutil.AssertArgsAmount(logger, c, args) {
 		return
 	}
 
+	// Determine compact flag value
 	compactFlag := core.CFlagAutomaticCompact
-	if len(os.Args) == 6 {
-		switch os.Args[5] {
-		case "--compact":
-			compactFlag = core.CFlagForceCompact
-		case "--fast":
-			compactFlag = core.CFlagForceFast
-		default:
-			logger.Warn("bad flag", "flag", os.Args[5])
-			fmt.Printf(`Unrecognized [compact] flag
-Run "fah help %s" for usage.`, os.Args[1])
-			return
-		}
+	if *fsFast && *fsCompact {
+		logger.Warn("too many compact flags")
+		cmdutil.InvalidCompactFlagCombo()
+		return
+	} else if *fsFast {
+		compactFlag = core.CFlagForceFast
+	} else if *fsCompact {
+		compactFlag = core.CFlagForceCompact
 	}
 
-	archivePath := os.Args[2]
+	// Get archive
+	archivePath := args[0]
 	archive, err := core.Open(archivePath)
 	if cmdutil.CheckFileOpen(logger, archivePath, true, err) {
 		return
@@ -82,7 +95,8 @@ Run "fah help %s" for usage.`, os.Args[1])
 	}()
 	logger = logger.With("archive", archivePath)
 
-	filePath := os.Args[3]
+	// Get file
+	filePath := args[1]
 	file, err := os.Open(filePath)
 	if cmdutil.CheckFileOpen(logger, "entry file", true, err) {
 		return
@@ -92,7 +106,11 @@ Run "fah help %s" for usage.`, os.Args[1])
 	}()
 	logger = logger.With("file", filePath)
 
-	entryName := os.Args[4]
+	// Get name if it was given
+	entryName := filePath
+	if *nameFlag != "" {
+		entryName = *nameFlag
+	}
 	logger = logger.With("name", entryName)
 
 	deadRate, err := archive.Add(core.AddEntryOptions{

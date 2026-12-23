@@ -22,6 +22,10 @@ func (c ListCommand) Aliases() []string {
 	}
 }
 
+func (c ListCommand) ArgsAmount() int {
+	return 1
+}
+
 func (c ListCommand) Brief() string {
 	return "prints all entries in the archive"
 }
@@ -37,13 +41,15 @@ func (c ListCommand) Description() string {
 func (c ListCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsAmount(1); err != nil {
-		logger.Warn("invalid args amount", "err", err)
-		cmdutil.InvalidArgsAmount()
+	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
+		return
+	}
+	args := os.Args[2:]
+	if !cmdutil.AssertArgsAmount(logger, c, args) {
 		return
 	}
 
-	archivePath := os.Args[2]
+	archivePath := args[0]
 	archive, err := core.Open(archivePath)
 	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
 		return

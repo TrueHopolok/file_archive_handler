@@ -22,6 +22,10 @@ func (c CompactCommand) Aliases() []string {
 	}
 }
 
+func (c CompactCommand) ArgsAmount() int {
+	return 1
+}
+
 func (c CompactCommand) Brief() string {
 	return "remove dead space from the archive"
 }
@@ -32,19 +36,27 @@ func (c CompactCommand) Usage() string {
 
 func (c CompactCommand) Description() string {
 	return `Given the archive path compacts its contents by
-removing all dead space from the archive.`
+removing all dead space from the archive.
+
+Important to note, compact operation may happen automatically after
+insertion and / or deletion operations if dead space rate grows beyond 50%.
+
+This is made, so on average operations are fast, but sometimes to reduce required space,
+they might require a bit of extra time.`
 }
 
 func (c CompactCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsAmount(1); err != nil {
-		logger.Warn("invalid args amount", "err", err)
-		cmdutil.InvalidArgsAmount()
+	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
+		return
+	}
+	args := os.Args[2:]
+	if !cmdutil.AssertArgsAmount(logger, c, args) {
 		return
 	}
 
-	archivePath := os.Args[2]
+	archivePath := args[0]
 	archive, err := core.Open(archivePath)
 	if cmdutil.CheckFileOpen(logger, archivePath, true, err) {
 		return

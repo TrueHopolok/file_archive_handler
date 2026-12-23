@@ -7,6 +7,9 @@ type Command interface {
 	// Aliases returns all possible names that command responds to.
 	Aliases() []string
 
+	// ArgsAmount returns amount of arguments command takes excluding flags.
+	ArgsAmount() int
+
 	// Brief returns a short description what this command does.
 	// Used in `fah help`.
 	Brief() string

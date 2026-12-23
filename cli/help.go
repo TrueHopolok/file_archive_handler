@@ -24,6 +24,10 @@ func (c HelpCommand) Aliases() []string {
 	}
 }
 
+func (c HelpCommand) ArgsAmount() int {
+	return 1
+}
+
 // Brief ignored in help command.
 func (c HelpCommand) Brief() string {
 	return ""
@@ -41,13 +45,13 @@ func (c HelpCommand) Description() string {
 
 func (c HelpCommand) Execute() {
 	if len(os.Args) <= 2 {
-		executeGeneralHelp()
+		c.executeGeneralHelp()
 	} else {
-		executeSpecificHelp()
+		c.executeSpecificHelp()
 	}
 }
 
-func executeGeneralHelp() {
+func (c HelpCommand) executeGeneralHelp() {
 	const HeaderText = `File Archive Handler CLI
 
 Tool to combine compression and searching algorithms into portable archives.
@@ -83,24 +87,21 @@ The commands are:`
 	fmt.Print(FooterText)
 }
 
-func executeSpecificHelp() {
+func (c HelpCommand) executeSpecificHelp() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsAmount(1); err != nil {
-		logger.Warn("invalid args amount", "err", err)
-		const InvalidArgsAmountText = `fah %s: invalid args amount
-Run "fah help" for command list.`
-		fmt.Printf(InvalidArgsAmountText, os.Args[1])
+	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
+		return
+	}
+	args := os.Args[2:]
+	if !cmdutil.AssertArgsAmount(logger, c, args) {
 		return
 	}
 
-	name := os.Args[2]
+	name := args[0]
 	command, found := NameToCommand[name]
 	if !found || command.Name() == "help" { // exclusion
 		slog.Warn("unknown command", "cmd", name)
-		if len(os.Args) <= 1 {
-			return
-		}
 		const UnknownCommandText = `fah help %s: is unknown command
 Run "fah help" for command list.`
 		fmt.Printf(UnknownCommandText, name)

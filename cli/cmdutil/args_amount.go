@@ -2,7 +2,10 @@ package cmdutil
 
 import (
 	"fmt"
+	"log/slog"
 	"os"
+
+	"github.com/TrueHopolok/fah/cli/cmd"
 )
 
 type ArgsAmountError struct {
@@ -24,50 +27,26 @@ func (err *ArgsAmountError) Invalid() bool {
 	return err.want < 0 || err.want != err.got
 }
 
-type ArgsRangeError struct {
-	a, b int
-	got  int
-}
-
-func (err *ArgsRangeError) Error() string {
-	err.a, err.b = min(err.a, err.b), max(err.a, err.b)
-	if err.a < 0 {
-		return "required amount cannot be negative"
-	}
-	if err.Invalid() {
-		return fmt.Sprintf("invalid amount; want: [%d; %d]; got: %d;", err.a, err.b, err.got)
-	}
-	return "no errors"
-}
-
-func (err *ArgsRangeError) Invalid() bool {
-	err.a, err.b = min(err.a, err.b), max(err.a, err.b)
-	return err.a < 0 || err.a > err.got || err.b < err.got
-}
-
-func AssertArgsAmount(amount int) error {
+func AssertArgsAmount(logger *slog.Logger, c cmd.Command, args []string) bool {
 	err := ArgsAmountError{
-		want: amount,
-		got:  len(os.Args) - 2,
+		want: c.ArgsAmount(),
+		got:  len(args),
 	}
 
 	if err.Invalid() {
-		return &err
+		logger.Warn("invalid args amount", "err", err)
+		InvalidArgsAmount()
+		return false
 	}
 
-	return nil
+	return true
 }
 
-func AssertArgsRange(a, b int) error {
-	err := ArgsRangeError{
-		a:   a,
-		b:   b,
-		got: len(os.Args) - 2,
+func AssertMinimumOSArgsAmount(logger *slog.Logger, c cmd.Command) bool {
+	if len(os.Args)-2 < c.ArgsAmount() {
+		logger.Warn("not enough args")
+		InvalidArgsAmount()
+		return false
 	}
-
-	if err.Invalid() {
-		return &err
-	}
-
-	return nil
+	return true
 }

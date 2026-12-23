@@ -22,6 +22,10 @@ func (c VersionCommand) Aliases() []string {
 	}
 }
 
+func (c VersionCommand) ArgsAmount() int {
+	return 0
+}
+
 func (c VersionCommand) Brief() string {
 	return "print FAH version"
 }
@@ -37,9 +41,7 @@ func (c VersionCommand) Description() string {
 func (c VersionCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsAmount(0); err != nil {
-		logger.Warn("invalid args amount", "err", err)
-		cmdutil.InvalidArgsAmount()
+	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
 		return
 	}
 

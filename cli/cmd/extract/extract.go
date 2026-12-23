@@ -23,31 +23,37 @@ func (c ExtractCommand) Aliases() []string {
 	}
 }
 
+func (c ExtractCommand) ArgsAmount() int {
+	return 3
+}
+
 func (c ExtractCommand) Brief() string {
 	return "extracts given entry into new file"
 }
 
 func (c ExtractCommand) Usage() string {
-	return "<archive> <file> <name>"
+	return "<archive> <name> <file>"
 }
 
 func (c ExtractCommand) Description() string {
 	return `Given the archive and entry name extracts the file stored under that entry name.
 The extracted file saved to the given file path.
 
-Extract from <archive> to <file> what <name>.`
+Extract from <archive> what <name> to where <file>.`
 }
 
 func (c ExtractCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsAmount(3); err != nil {
-		logger.Warn("invalid args amount", "err", err)
-		cmdutil.InvalidArgsAmount()
+	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
+		return
+	}
+	args := os.Args[2:]
+	if !cmdutil.AssertArgsAmount(logger, c, args) {
 		return
 	}
 
-	archivePath := os.Args[2]
+	archivePath := args[0]
 	archive, err := core.Open(archivePath)
 	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
 		return
@@ -57,7 +63,7 @@ func (c ExtractCommand) Execute() {
 	}()
 	logger = logger.With("archive", archivePath)
 
-	filePath := os.Args[3]
+	filePath := args[4]
 	file, err := os.OpenFile(filePath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0664)
 	if cmdutil.CheckFileOpen(logger, "output file", true, err) {
 		return
@@ -67,7 +73,7 @@ func (c ExtractCommand) Execute() {
 	}()
 	logger = logger.With("file", filePath)
 
-	entryName := os.Args[4]
+	entryName := args[3]
 	logger = logger.With("name", entryName)
 
 	if err := archive.Extract(file, entryName); err != nil {

@@ -22,6 +22,10 @@ func (c SearchCommand) Aliases() []string {
 	}
 }
 
+func (c SearchCommand) ArgsAmount() int {
+	return 2
+}
+
 func (c SearchCommand) Brief() string {
 	return "searches entries that satisfy the query"
 }
@@ -38,13 +42,15 @@ that satisfy given query.`
 func (c SearchCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if err := cmdutil.AssertArgsAmount(2); err != nil {
-		logger.Warn("invalid args amount", "err", err)
-		cmdutil.InvalidArgsAmount()
+	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
+		return
+	}
+	args := os.Args[2:]
+	if !cmdutil.AssertArgsAmount(logger, c, args) {
 		return
 	}
 
-	archivePath := os.Args[2]
+	archivePath := args[0]
 	archive, err := core.Open(archivePath)
 	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
 		return
@@ -54,7 +60,7 @@ func (c SearchCommand) Execute() {
 	}()
 	logger = logger.With("archive", archivePath)
 
-	query := os.Args[3]
+	query := args[1]
 	logger = logger.With("query", query)
 
 	entries, err := archive.Search(query)
