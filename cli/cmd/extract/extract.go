@@ -63,7 +63,7 @@ func (c ExtractCommand) Execute() {
 	}()
 	logger = logger.With("archive", archivePath)
 
-	filePath := args[4]
+	filePath := args[2]
 	file, err := os.OpenFile(filePath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0664)
 	if cmdutil.CheckFileOpen(logger, "output file", true, err) {
 		return
@@ -73,7 +73,7 @@ func (c ExtractCommand) Execute() {
 	}()
 	logger = logger.With("file", filePath)
 
-	entryName := args[3]
+	entryName := args[1]
 	logger = logger.With("name", entryName)
 
 	if err := archive.Extract(file, entryName); err != nil {

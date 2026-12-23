@@ -42,7 +42,11 @@ func (e *DeltaTransform) Write(p []byte) (n int, err error) {
 		buf[i] = p[i] - e.prev
 		e.prev = p[i]
 	}
-	return e.out.Write(buf)
+	n, err = e.out.Write(buf)
+	if n > 0 && err != nil {
+		e.prev = buf[n-1]
+	}
+	return n, err
 }
 
 func (e *DeltaTransform) Read(p []byte) (n int, err error) {
@@ -50,12 +54,9 @@ func (e *DeltaTransform) Read(p []byte) (n int, err error) {
 		return 0, ErrNoIn
 	}
 	n, err = e.in.Read(p)
-	if err != nil {
-		return n, err
-	}
-	for i := range p {
+	for i := range n {
 		p[i] = p[i] + e.prev
 		e.prev = p[i]
 	}
-	return n, nil
+	return n, err
 }
