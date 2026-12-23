@@ -37,14 +37,19 @@ func (e *DeltaTransform) Write(p []byte) (n int, err error) {
 	if e.out == nil {
 		return 0, ErrNoOut
 	}
+	start := e.prev
 	buf := make([]byte, len(p))
 	for i := range p {
 		buf[i] = p[i] - e.prev
 		e.prev = p[i]
 	}
 	n, err = e.out.Write(buf)
-	if n > 0 && err != nil {
-		e.prev = buf[n-1]
+	if err != nil {
+		if n > 0 {
+			e.prev = p[n-1]
+		} else {
+			e.prev = start
+		}
 	}
 	return n, err
 }
