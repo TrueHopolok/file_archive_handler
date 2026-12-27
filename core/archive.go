@@ -22,7 +22,7 @@ type Archive struct {
 //
 // Will close the file automatically after creation, so no `*Archive` is returned.
 func Create(archivePath string) error {
-	file, err := os.OpenFile(archivePath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0664)
+	file, err := os.OpenFile(archivePath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0666)
 	if err != nil {
 		return err
 	}
