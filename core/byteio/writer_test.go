@@ -1,19 +1,19 @@
-package byteslice_test
+package byteio_test
 
 import (
 	"bytes"
 	"io"
 	"testing"
 
-	"github.com/TrueHopolok/fah/core/byteslice"
+	"github.com/TrueHopolok/fah/core/byteio"
 )
 
-type testCase struct {
+type testCaseWriteSeeker struct {
 	name  string
 	input [][]byte
 }
 
-var tests []testCase = []testCase{
+var testsWriteSeeker []testCaseWriteSeeker = []testCaseWriteSeeker{
 	{
 		name:  "empty",
 		input: [][]byte{},
@@ -50,11 +50,11 @@ var tests []testCase = []testCase{
 	},
 }
 
-func TestByteSlice(t *testing.T) {
-	for _, tc := range tests {
+func TestWriter(t *testing.T) {
+	for _, tc := range testsWriteSeeker {
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
-			w := byteslice.WriteSeeker{}
+			w := byteio.WriteSeeker{}
 			var want []byte
 			for _, ti := range tc.input {
 				_, err := w.Write(ti)

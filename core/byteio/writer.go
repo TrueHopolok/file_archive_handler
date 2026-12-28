@@ -1,10 +1,11 @@
-package byteslice
+package byteio
 
 import (
 	"errors"
 	"io"
 )
 
+// Writes and seeks from data given by the `Write` method
 type WriteSeeker struct {
 	buf []byte
 	pos int64

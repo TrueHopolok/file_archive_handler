@@ -3,7 +3,7 @@ package core
 import (
 	"bytes"
 
-	"github.com/TrueHopolok/fah/core/byteslice"
+	"github.com/TrueHopolok/fah/core/byteio"
 	"github.com/TrueHopolok/fah/core/index"
 	"github.com/TrueHopolok/fah/core/pack"
 )
@@ -18,7 +18,7 @@ func (a *Archive) readFooter() error {
 		return nil
 	}
 
-	buf := byteslice.WriteSeeker{}
+	buf := byteio.WriteSeeker{}
 	err := pack.Decompress(a.file, &buf, a.footerOffset, a.footerSize)
 	if err != nil {
 		return err
