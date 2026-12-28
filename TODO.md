@@ -1,7 +1,3 @@
-High priority:
-
-1. Add testing
-
 Medium priority:
 
 1. Update used index in archive to better one
