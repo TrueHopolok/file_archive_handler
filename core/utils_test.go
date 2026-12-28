@@ -8,6 +8,8 @@ import (
 	"testing"
 )
 
+const FilesAmountTesting = 100
+
 // GetArchivePath returns a valid path for creating an archive
 func GetArchivePath(t *testing.T) string {
 	const TestArchiveName = "test.fah"

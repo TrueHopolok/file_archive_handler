@@ -7,8 +7,6 @@ import (
 )
 
 func TestAdd(t *testing.T) {
-	const FilesAmount = 100
-
 	compactFlags := map[string]int{
 		"fast":    core.CFlagForceFast,
 		"auto":    core.CFlagAutomaticCompact,
@@ -24,9 +22,9 @@ func TestAdd(t *testing.T) {
 				core.CheckCloseError(t, arch.Close())
 			}()
 
-			storedNames := make([]string, 0, FilesAmount)
+			storedNames := make([]string, 0, core.FilesAmountTesting)
 
-			for range FilesAmount {
+			for range core.FilesAmountTesting {
 				file := core.CreateOpenFile(t, core.GetTestData(t))
 
 				_, err := arch.Add(core.AddEntryOptions{

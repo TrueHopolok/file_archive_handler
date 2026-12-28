@@ -10,8 +10,6 @@ import (
 )
 
 func TestExtract(t *testing.T) {
-	const FilesAmount = 100
-
 	compactFlags := map[string]int{
 		"fast":    core.CFlagForceFast,
 		"auto":    core.CFlagAutomaticCompact,
@@ -27,10 +25,10 @@ func TestExtract(t *testing.T) {
 				core.CheckCloseError(t, arch.Close())
 			}()
 
-			storedNames := make([]string, 0, FilesAmount)
+			storedNames := make([]string, 0, core.FilesAmountTesting)
 			nameToData := make(map[string][]byte)
 
-			for range FilesAmount {
+			for range core.FilesAmountTesting {
 				data := core.GetTestData(t)
 				file := core.CreateOpenFile(t, data)
 
