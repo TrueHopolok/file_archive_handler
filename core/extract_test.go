@@ -54,7 +54,6 @@ func TestExtract(t *testing.T) {
 				writer := &byteio.WriteSeeker{}
 				err = arch.Extract(writer, entryName)
 				if err != nil {
-					t.Log(entryName)
 					t.Fatal(err)
 				}
 				if !bytes.Equal(nameToData[entryName], writer.Bytes()) {
