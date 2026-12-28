@@ -40,9 +40,13 @@ func generateRandStr(n int) string {
 	return string(s)
 }
 
+func generateTmpFileName(originalName string) string {
+	return originalName + ".tmp." + generateRandStr(suffixSize)
+}
+
 func (a *Archive) Compact() error {
 	originalName := a.file.Name()
-	tmpName := originalName + ".tmp." + generateRandStr(suffixSize)
+	tmpName := generateTmpFileName(originalName)
 	tmp, err := os.OpenFile(tmpName, os.O_CREATE|os.O_EXCL|os.O_RDWR, 0664)
 	if err != nil {
 		return err

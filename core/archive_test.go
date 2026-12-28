@@ -5,15 +5,8 @@ import (
 	"errors"
 	"io"
 	"os"
-	"path/filepath"
 	"testing"
 )
-
-const archiveName = "test.fah"
-
-func GetArchivePath(t *testing.T) string {
-	return filepath.Join(t.TempDir(), archiveName)
-}
 
 func TestCreate(t *testing.T) {
 	// Create empty archive
