@@ -11,6 +11,15 @@ type WriteSeeker struct {
 	pos int64
 }
 
+// NewWriteSeeker wills buffer with given data
+// Used to reutilize []byte repeatedly
+func NewWriteSeeker(data []byte) *WriteSeeker {
+	return &WriteSeeker{
+		buf: data,
+		pos: 0,
+	}
+}
+
 func (w *WriteSeeker) Write(data []byte) (int, error) {
 	w.buf = append(w.buf[:w.pos], data...)
 	w.pos = int64(len(w.buf))
