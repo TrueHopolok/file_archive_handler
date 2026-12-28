@@ -3,7 +3,7 @@ build/*
 !build/buildinfo.go
 
 test/*
-!test/compression_test.sh
+!test/compression.sh
 
 logs/*
 
