@@ -5,6 +5,7 @@ import (
 	"math/rand/v2"
 	"os"
 
+	"github.com/TrueHopolok/fah/core/index"
 	"github.com/TrueHopolok/fah/core/pack"
 )
 
@@ -55,13 +56,26 @@ func (a *Archive) Compact() error {
 	if err != nil {
 		return err
 	}
+
+	// Write all entries to tmp archive
+	// and update index
 	entries := a.index.List()
+	updatedIndex := index.GetCurrentIndex()
 	for _, entry := range entries {
+		updPos, err := tmp.Seek(0, io.SeekEnd)
+		if err != nil {
+			return err
+		}
 		pos, size, _ := a.index.Extract(entry)
 		if err = pack.Move(a.file, tmp, pos, size); err != nil {
 			return err
 		}
+		if err = updatedIndex.Add(entry, updPos, size); err != nil {
+			return err
+		}
 	}
+	a.index = updatedIndex
+
 	if err = a.file.Close(); err != nil {
 		return err
 	}

@@ -2,6 +2,7 @@ package core
 
 import (
 	"io"
+	"math/rand/v2"
 	"os"
 	"path/filepath"
 	"testing"
@@ -9,14 +10,14 @@ import (
 
 // GetArchivePath returns a valid path for creating an archive
 func GetArchivePath(t *testing.T) string {
-	const testArchiveName = "test.fah"
-	return filepath.Join(t.TempDir(), testArchiveName)
+	const TestArchiveName = "test.fah"
+	return filepath.Join(t.TempDir(), TestArchiveName)
 }
 
 // GetFilePath returns a valid path for creating a new file
 func GetFilePath(t *testing.T) string {
-	const testFileName = "test.file"
-	fileName := generateTmpFileName(testFileName)
+	const TestFileName = "test.file"
+	fileName := generateTmpFileName(TestFileName)
 	return filepath.Join(t.TempDir(), fileName)
 }
 
@@ -71,4 +72,14 @@ func CheckCloseError(t *testing.T, err error) {
 // CheckEntryExistence used to check whether or not entry exists in the archive
 func (a *Archive) CheckEntryExistence(t *testing.T, entryName string) bool {
 	return a.index.Exist(entryName)
+}
+
+func GetTestData(t *testing.T) []byte {
+	const MaxFileSize = 200_000 // 200 KB
+	const MinFileSize = 1_000   // 1 KB
+	data := make([]byte, rand.Int()%(MaxFileSize-MinFileSize)+MinFileSize)
+	for i := range len(data) {
+		data[i] = byte(rand.Int())
+	}
+	return data
 }

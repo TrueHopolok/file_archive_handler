@@ -1,7 +1,6 @@
 package core_test
 
 import (
-	"math/rand/v2"
 	"testing"
 
 	"github.com/TrueHopolok/fah/core"
@@ -9,13 +8,11 @@ import (
 
 func TestAdd(t *testing.T) {
 	const FilesAmount = 100
-	const MaxFileSize = 200_000 // 200 KB
-	const MinFileSize = 1_000   // 1 KB
 
 	compactFlags := map[string]int{
 		"fast":    core.CFlagForceFast,
-		"compact": core.CFlagAutomaticCompact,
-		"auto":    core.CFlagForceCompact,
+		"auto":    core.CFlagAutomaticCompact,
+		"compact": core.CFlagForceCompact,
 	}
 
 	for name, flag := range compactFlags {
@@ -30,11 +27,7 @@ func TestAdd(t *testing.T) {
 			storedNames := make([]string, 0, FilesAmount)
 
 			for range FilesAmount {
-				data := make([]byte, rand.Int()%(MaxFileSize-MinFileSize)+MinFileSize)
-				for i := range len(data) {
-					data[i] = byte(rand.Int() % 256)
-				}
-				file := core.CreateOpenFile(t, data)
+				file := core.CreateOpenFile(t, core.GetTestData(t))
 
 				_, err := arch.Add(core.AddEntryOptions{
 					FileStream:  file,
