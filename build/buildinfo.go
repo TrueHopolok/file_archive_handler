@@ -13,6 +13,6 @@ var (
 	GlobalVersion string = "v1.6.0"
 
 	CliVersion  string = "v1.5.0"
-	CoreVersion string = "v1.4.3"
+	CoreVersion string = "v1.4.4"
 	GuiVersion  string = "v0.0.0"
 )
