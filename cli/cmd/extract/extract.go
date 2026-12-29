@@ -61,7 +61,11 @@ func (c ExtractCommand) Execute() {
 	file, err := os.OpenFile(filePath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0664)
 	cmdutil.AssertFileOpen(logger, "output file", true, err)
 	defer func() {
-		cmdutil.AssertFileClose(logger, "output file", file.Close())
+		err := file.Close()
+		if errors.Is(err, os.ErrClosed) {
+			return
+		}
+		cmdutil.AssertFileClose(logger, "output file", err)
 	}()
 	logger = logger.With("file", filePath)
 
@@ -75,6 +79,12 @@ func (c ExtractCommand) Execute() {
 			logger.Error("failed extraction", "err", err)
 		}
 		fmt.Printf("Failed extraction.\nerror: %s", err)
+		if err := file.Close(); err != nil {
+			logger.Error("closing file failed", "err", err)
+		}
+		if err := os.Remove(filePath); err != nil {
+			logger.Error("closing file failed", "err", err)
+		}
 		os.Exit(1)
 	}
 	fmt.Printf(
