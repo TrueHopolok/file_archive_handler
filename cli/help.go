@@ -90,13 +90,9 @@ The commands are:`
 func (c HelpCommand) executeSpecificHelp() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
-		return
-	}
+	cmdutil.AssertMinimumOSArgsAmount(logger, c)
 	args := os.Args[2:]
-	if !cmdutil.AssertArgsAmount(logger, c, args) {
-		return
-	}
+	cmdutil.AssertArgsAmount(logger, c, args)
 
 	name := args[0]
 	command, found := NameToCommand[name]
@@ -105,7 +101,7 @@ func (c HelpCommand) executeSpecificHelp() {
 		const UnknownCommandText = `fah help %s: is unknown command
 Run "fah help" for command list.`
 		fmt.Printf(UnknownCommandText, name)
-		return
+		os.Exit(1)
 	}
 
 	const SpecificText = "aliases: %v\nusage: fah %s %s\n\n%s"

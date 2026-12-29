@@ -48,28 +48,22 @@ they might require a bit of extra time.`
 func (c CompactCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
-		return
-	}
+	cmdutil.AssertMinimumOSArgsAmount(logger, c)
 	args := os.Args[2:]
-	if !cmdutil.AssertArgsAmount(logger, c, args) {
-		return
-	}
+	cmdutil.AssertArgsAmount(logger, c, args)
 
 	archivePath := args[0]
 	archive, err := core.Open(archivePath)
-	if cmdutil.CheckFileOpen(logger, archivePath, true, err) {
-		return
-	}
+	cmdutil.AssertFileOpen(logger, archivePath, true, err)
 	defer func() {
-		cmdutil.CheckFileClose(logger, archivePath, archive.Close())
+		cmdutil.AssertFileClose(logger, archivePath, archive.Close())
 	}()
 	logger = logger.With("archive", archivePath)
 
 	if err = archive.Compact(); err != nil {
 		logger.Error("failed compacting", "err", err)
 		fmt.Printf("Failed compacting the archive.\nerror: %s", err)
-		return
+		os.Exit(1)
 	}
 
 	fmt.Printf("Successfully compacted the archive: %s", archivePath)

@@ -45,13 +45,9 @@ Fills it with default metadata. For it it be used by the system later.`
 func (c CreateCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
-		return
-	}
+	cmdutil.AssertMinimumOSArgsAmount(logger, c)
 	args := os.Args[2:]
-	if !cmdutil.AssertArgsAmount(logger, c, args) {
-		return
-	}
+	cmdutil.AssertArgsAmount(logger, c, args)
 
 	filePath := args[0]
 	fileParts := strings.Split(filePath, ".")
@@ -59,8 +55,6 @@ func (c CreateCommand) Execute() {
 		filePath = filePath + "." + DefaultArchiveFileExtension
 	}
 
-	if cmdutil.CheckFileCreate(logger, "archive", core.Create(filePath)) {
-		return
-	}
+	cmdutil.AssertFileCreate(logger, "archive", core.Create(filePath))
 	fmt.Printf("Successfully created archive: %s", filePath)
 }

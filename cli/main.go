@@ -37,11 +37,9 @@ func main() {
 
 	// Open file for logs
 	file, err := os.OpenFile(LogFilePath, openingFlags, 0664)
-	if cmdutil.CheckFileCreate(nil, "log file", err) {
-		return
-	}
+	cmdutil.AssertFileCreate(nil, "log file", err)
 	defer func() {
-		cmdutil.CheckFileClose(nil, "log file", file.Close())
+		cmdutil.AssertFileClose(nil, "log file", file.Close())
 	}()
 
 	// Set default output channel for logs
@@ -62,7 +60,7 @@ func main() {
 	defer func() {
 		if p := recover(); p != nil {
 			slog.Error("recovered from panic", "panic", p)
-			os.Exit(1)
+			os.Exit(2) // differs from regular failures
 		}
 	}()
 
@@ -81,7 +79,7 @@ func main() {
 	}()
 	if !found {
 		slog.Warn("unknown command", "cmd", name)
-		cmdutil.UnknownCommand()
+		cmdutil.FailUnknownCommand()
 		return
 	}
 	command.Execute()

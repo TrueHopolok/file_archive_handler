@@ -45,31 +45,23 @@ Extract from <archive> what <name> to where <file>.`
 func (c ExtractCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
-		return
-	}
+	cmdutil.AssertMinimumOSArgsAmount(logger, c)
 	args := os.Args[2:]
-	if !cmdutil.AssertArgsAmount(logger, c, args) {
-		return
-	}
+	cmdutil.AssertArgsAmount(logger, c, args)
 
 	archivePath := args[0]
 	archive, err := core.Open(archivePath)
-	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
-		return
-	}
+	cmdutil.AssertFileOpen(logger, "archive", true, err)
 	defer func() {
-		cmdutil.CheckFileClose(logger, "archive", archive.Close())
+		cmdutil.AssertFileClose(logger, "archive", archive.Close())
 	}()
 	logger = logger.With("archive", archivePath)
 
 	filePath := args[2]
 	file, err := os.OpenFile(filePath, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0664)
-	if cmdutil.CheckFileOpen(logger, "output file", true, err) {
-		return
-	}
+	cmdutil.AssertFileOpen(logger, "output file", true, err)
 	defer func() {
-		cmdutil.CheckFileClose(logger, "output file", file.Close())
+		cmdutil.AssertFileClose(logger, "output file", file.Close())
 	}()
 	logger = logger.With("file", filePath)
 
@@ -83,7 +75,7 @@ func (c ExtractCommand) Execute() {
 			logger.Error("failed extraction", "err", err)
 		}
 		fmt.Printf("Failed extraction.\nerror: %s", err)
-		return
+		os.Exit(1)
 	}
 	fmt.Printf(
 		"Successfully extracted entry from the archive.\n archive: %s\n file: %s\n entry: %s",

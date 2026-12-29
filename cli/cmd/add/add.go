@@ -55,29 +55,19 @@ func (c AddCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
 	// Parse all arguments and parameters
-	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
-		return
-	}
+	cmdutil.AssertMinimumOSArgsAmount(logger, c)
 	fs := flag.NewFlagSet("", flag.ContinueOnError)
 	fsFast := fs.Bool("fast", false, "force compact operation to be skipped after insertion happens")
 	fsCompact := fs.Bool("compact", false, "force compact operation to happen after insertion happens")
 	nameFlag := fs.String("name", "", "name which entry will be store, by default it is given file name")
 	args, err := cmdutil.ParseMixed(fs, os.Args[2:])
-	if err != nil {
-		logger.Warn("invalid flags", "err", err)
-		cmdutil.InvalidFlags()
-		return
-	}
-	if !cmdutil.AssertArgsAmount(logger, c, args) {
-		return
-	}
+	cmdutil.AssertFlagParse(logger, err)
+	cmdutil.AssertArgsAmount(logger, c, args)
 
 	// Determine compact flag value
 	compactFlag := core.CFlagAutomaticCompact
 	if *fsFast && *fsCompact {
-		logger.Warn("too many compact flags")
-		cmdutil.InvalidCompactFlagCombo()
-		return
+		cmdutil.FailCompactFlag(logger)
 	} else if *fsFast {
 		compactFlag = core.CFlagForceFast
 	} else if *fsCompact {
@@ -87,22 +77,18 @@ func (c AddCommand) Execute() {
 	// Get archive
 	archivePath := args[0]
 	archive, err := core.Open(archivePath)
-	if cmdutil.CheckFileOpen(logger, archivePath, true, err) {
-		return
-	}
+	cmdutil.AssertFileOpen(logger, archivePath, true, err)
 	defer func() {
-		cmdutil.CheckFileClose(logger, archivePath, archive.Close())
+		cmdutil.AssertFileClose(logger, archivePath, archive.Close())
 	}()
 	logger = logger.With("archive", archivePath)
 
 	// Get file
 	filePath := args[1]
 	file, err := os.Open(filePath)
-	if cmdutil.CheckFileOpen(logger, "entry file", true, err) {
-		return
-	}
+	cmdutil.AssertFileOpen(logger, "entry file", true, err)
 	defer func() {
-		cmdutil.CheckFileClose(logger, "entry file", file.Close())
+		cmdutil.AssertFileClose(logger, "entry file", file.Close())
 	}()
 	logger = logger.With("file", filePath)
 
@@ -126,10 +112,10 @@ func (c AddCommand) Execute() {
 			logger.Error("failed insertion", "err", err)
 		}
 		fmt.Printf("Failed insertion.\nerror: %s", err)
-		return
+		os.Exit(1)
 	}
 	fmt.Printf(
-		"Successfully inserted new entry into archive.\n archive: %s\n file: %s\n entry: %s",
+		"Successfully inserted new entry into archive.\n archive: %s\n file:    %s\n entry:   %s",
 		archivePath,
 		filePath,
 		entryName,

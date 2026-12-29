@@ -1,7 +1,6 @@
 High priority:
 
 1. [BUG] Extracts creates an empty file even though entry does not exist
-2. [FEAT] Add Exit Code 1 to failed operations to be used by programmers
 
 Medium priority:
 

@@ -40,11 +40,8 @@ func (c VersionCommand) Description() string {
 
 func (c VersionCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
-
-	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
-		return
-	}
-
+	cmdutil.AssertMinimumOSArgsAmount(logger, c)
+	cmdutil.AssertArgsAmount(logger, c, os.Args[2:])
 	fmt.Printf(
 		"global-version: %-7s\n   cli-version: %-7s\n  core-version: %-7s",
 		build.GlobalVersion,

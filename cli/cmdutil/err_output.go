@@ -6,22 +6,26 @@ import (
 	"os"
 )
 
-func InvalidArgsAmount() {
+// no log
+func FailArgsAmount() {
 	const InvalidArgsAmountText = `fah %s: invalid args amount
 Run "fah help %s" for usage.`
 	fmt.Printf(InvalidArgsAmountText, os.Args[1], os.Args[1])
+	os.Exit(1)
 }
 
-func UnknownCommand() {
+// no log
+func FailUnknownCommand() {
 	if len(os.Args) <= 1 {
 		return
 	}
 	const UnknownCommandText = `fah %s: is unknown command
 Run "fah help" for command list.`
 	fmt.Printf(UnknownCommandText, os.Args[1])
+	os.Exit(1)
 }
 
-func CheckFileCreate(logger *slog.Logger, fileName string, err error) (fail bool) {
+func AssertFileCreate(logger *slog.Logger, fileName string, err error) {
 	if err != nil {
 		if logger == nil {
 			logger = slog.Default()
@@ -32,12 +36,11 @@ func CheckFileCreate(logger *slog.Logger, fileName string, err error) (fail bool
 			logger.Error("creating file failed", "err", err)
 		}
 		fmt.Printf("Failed to create %s.\nerror: %s", fileName, err)
-		return true
+		os.Exit(1)
 	}
-	return false
 }
 
-func CheckFileOpen(logger *slog.Logger, fileName string, shouldExist bool, err error) (fail bool) {
+func AssertFileOpen(logger *slog.Logger, fileName string, shouldExist bool, err error) {
 	if err != nil {
 		if logger == nil {
 			logger = slog.Default()
@@ -48,19 +51,18 @@ func CheckFileOpen(logger *slog.Logger, fileName string, shouldExist bool, err e
 			logger.Error("opening file failed", "err", err)
 		}
 		fmt.Printf("Failed to open %s.\nerror: %s", fileName, err)
-		return true
+		os.Exit(1)
 	}
-	return false
 }
 
-func CheckFileClose(logger *slog.Logger, fileName string, err error) {
+func AssertFileClose(logger *slog.Logger, fileName string, err error) {
 	if err != nil {
 		if logger == nil {
 			logger = slog.Default()
 		}
 		logger.Error("closing file failed", "err", err)
 		fmt.Printf("Failed to close %s.\nerror: %s", fileName, err)
-		os.Exit(0)
+		os.Exit(1)
 	}
 }
 

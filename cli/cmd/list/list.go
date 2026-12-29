@@ -41,21 +41,14 @@ func (c ListCommand) Description() string {
 func (c ListCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
-		return
-	}
+	cmdutil.AssertMinimumOSArgsAmount(logger, c)
 	args := os.Args[2:]
-	if !cmdutil.AssertArgsAmount(logger, c, args) {
-		return
-	}
-
+	cmdutil.AssertArgsAmount(logger, c, args)
 	archivePath := args[0]
 	archive, err := core.Open(archivePath)
-	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
-		return
-	}
+	cmdutil.AssertFileOpen(logger, "archive", true, err)
 	defer func() {
-		cmdutil.CheckFileClose(logger, "archive", archive.Close())
+		cmdutil.AssertFileClose(logger, "archive", archive.Close())
 	}()
 	logger = logger.With("archive", archivePath)
 

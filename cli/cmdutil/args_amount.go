@@ -27,26 +27,27 @@ func (err *ArgsAmountError) Invalid() bool {
 	return err.want < 0 || err.want != err.got
 }
 
-func AssertArgsAmount(logger *slog.Logger, c cmd.Command, args []string) bool {
+func AssertArgsAmount(logger *slog.Logger, c cmd.Command, args []string) {
 	err := ArgsAmountError{
 		want: c.ArgsAmount(),
 		got:  len(args),
 	}
 
 	if err.Invalid() {
+		if logger == nil {
+			logger = slog.Default()
+		}
 		logger.Warn("invalid args amount", "err", err)
-		InvalidArgsAmount()
-		return false
+		FailArgsAmount()
 	}
-
-	return true
 }
 
-func AssertMinimumOSArgsAmount(logger *slog.Logger, c cmd.Command) bool {
+func AssertMinimumOSArgsAmount(logger *slog.Logger, c cmd.Command) {
 	if len(os.Args)-2 < c.ArgsAmount() {
+		if logger == nil {
+			logger = slog.Default()
+		}
 		logger.Warn("not enough args")
-		InvalidArgsAmount()
-		return false
+		FailArgsAmount()
 	}
-	return true
 }

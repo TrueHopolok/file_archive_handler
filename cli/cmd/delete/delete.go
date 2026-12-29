@@ -52,28 +52,18 @@ Remove from <archive> entry under <name> name.`
 func (c DeleteCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
-	if !cmdutil.AssertMinimumOSArgsAmount(logger, c) {
-		return
-	}
+	cmdutil.AssertMinimumOSArgsAmount(logger, c)
 	fs := flag.NewFlagSet("", flag.ContinueOnError)
 	fsFast := fs.Bool("fast", false, "force compact operation to happen after insertion happens")
 	fsCompact := fs.Bool("compact", false, "force compact operation to be skipped after insertion happens")
 	args, err := cmdutil.ParseMixed(fs, os.Args[2:])
-	if err != nil {
-		logger.Warn("invalid flags", "err", err)
-		cmdutil.InvalidFlags()
-		return
-	}
-	if !cmdutil.AssertArgsAmount(logger, c, args) {
-		return
-	}
+	cmdutil.AssertFlagParse(logger, err)
+	cmdutil.AssertArgsAmount(logger, c, args)
 
 	// Determine compact flag value
 	compactFlag := core.CFlagAutomaticCompact
 	if *fsFast && *fsCompact {
-		logger.Warn("too many compact flags")
-		cmdutil.InvalidCompactFlagCombo()
-		return
+		cmdutil.FailCompactFlag(logger)
 	} else if *fsFast {
 		compactFlag = core.CFlagForceFast
 	} else if *fsCompact {
@@ -82,11 +72,9 @@ func (c DeleteCommand) Execute() {
 
 	archivePath := args[0]
 	archive, err := core.Open(archivePath)
-	if cmdutil.CheckFileOpen(logger, "archive", true, err) {
-		return
-	}
+	cmdutil.AssertFileOpen(logger, "archive", true, err)
 	defer func() {
-		cmdutil.CheckFileClose(logger, "archive", archive.Close())
+		cmdutil.AssertFileClose(logger, "archive", archive.Close())
 	}()
 	logger = logger.With("archive", archivePath)
 
@@ -104,7 +92,7 @@ func (c DeleteCommand) Execute() {
 			logger.Error("failed deletion", "err", err)
 		}
 		fmt.Printf("Failed entry deletion.\nerror: %s", err)
-		return
+		os.Exit(1)
 	}
 	fmt.Printf(
 		"Successfully deleted the entry from the archive.\n archive: %s\n entry: %s",
