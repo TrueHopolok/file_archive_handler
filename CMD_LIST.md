@@ -25,7 +25,7 @@ as entry identifier.
 
 Insert into <archive> what <file> under which <name>.
 
-## compact
+### compact
 
 aliases: [compact pack]
 usage: fah compact <archive>
