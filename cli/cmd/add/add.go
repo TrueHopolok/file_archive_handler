@@ -56,7 +56,7 @@ func (c AddCommand) Execute() {
 
 	// Parse all arguments and parameters
 	cmdutil.AssertMinimumOSArgsAmount(logger, c)
-	fs := flag.NewFlagSet("", flag.ContinueOnError)
+	fs := flag.NewFlagSet("", flag.ExitOnError)
 	fsFast := fs.Bool("fast", false, "force compact operation to be skipped after insertion happens")
 	fsCompact := fs.Bool("compact", false, "force compact operation to happen after insertion happens")
 	nameFlag := fs.String("name", "", "name which entry will be store, by default it is given file name")
