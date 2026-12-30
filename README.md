@@ -37,7 +37,7 @@ $ fah create arch.fah
 Successfully created archive: test/arch.fah
 
 # add file into the archive
-$ fah add arch.fah input.bmp image
+$ fah add arch.fah input.bmp --name image
 Successfully inserted new entry into archive.
  archive: arch.fah
  file: input.bmp
