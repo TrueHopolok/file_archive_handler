@@ -23,9 +23,10 @@ func AssertFlagParse(logger *slog.Logger, err error) {
 			logger = slog.Default()
 		}
 		logger.Warn("invalid flags", "err", err)
-		const InvalidFlags = `fah %s: invalid flags or values were given
-Run "fah help %s" for usage.`
-		fmt.Printf(InvalidFlags, os.Args[1], os.Args[1])
+		// on error, flagSet prints its own message
+		// so no need for it here
+		const InvalidFlags = `Run "fah help %s" for usage.`
+		fmt.Printf(InvalidFlags, os.Args[1])
 		os.Exit(1)
 	}
 }

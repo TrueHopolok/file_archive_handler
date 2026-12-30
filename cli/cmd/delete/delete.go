@@ -53,9 +53,10 @@ func (c DeleteCommand) Execute() {
 	logger := slog.With("cmd", os.Args[1])
 
 	cmdutil.AssertMinimumOSArgsAmount(logger, c)
-	fs := flag.NewFlagSet("", flag.ExitOnError)
-	fsFast := fs.Bool("fast", false, "force compact operation to happen after insertion happens")
-	fsCompact := fs.Bool("compact", false, "force compact operation to be skipped after insertion happens")
+	fs := flag.NewFlagSet("", flag.ContinueOnError)
+	fs.Usage = func() {}
+	fsFast := fs.Bool("fast", false, "")
+	fsCompact := fs.Bool("compact", false, "")
 	args, err := cmdutil.ParseMixed(fs, os.Args[2:])
 	cmdutil.AssertFlagParse(logger, err)
 	cmdutil.AssertArgsAmount(logger, c, args)

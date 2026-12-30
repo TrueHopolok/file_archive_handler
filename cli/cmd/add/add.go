@@ -56,10 +56,11 @@ func (c AddCommand) Execute() {
 
 	// Parse all arguments and parameters
 	cmdutil.AssertMinimumOSArgsAmount(logger, c)
-	fs := flag.NewFlagSet("", flag.ExitOnError)
-	fsFast := fs.Bool("fast", false, "force compact operation to be skipped after insertion happens")
-	fsCompact := fs.Bool("compact", false, "force compact operation to happen after insertion happens")
-	nameFlag := fs.String("name", "", "name which entry will be store, by default it is given file name")
+	fs := flag.NewFlagSet("", flag.ContinueOnError)
+	fs.Usage = func() {}
+	fsFast := fs.Bool("fast", false, "")
+	fsCompact := fs.Bool("compact", false, "")
+	nameFlag := fs.String("name", "", "")
 	args, err := cmdutil.ParseMixed(fs, os.Args[2:])
 	cmdutil.AssertFlagParse(logger, err)
 	cmdutil.AssertArgsAmount(logger, c, args)
