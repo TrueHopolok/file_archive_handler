@@ -1,6 +1,7 @@
 package cmdutil
 
 import (
+	"errors"
 	"flag"
 	"fmt"
 	"log/slog"
@@ -35,6 +36,10 @@ func ParseMixed(fs *flag.FlagSet, args []string) ([]string, error) {
 	var positional []string
 	for {
 		if err := fs.Parse(args); err != nil {
+			if errors.Is(err, flag.ErrHelp) {
+				arg := args[len(args)-flag.NArg()-1]
+				fmt.Printf("flag provided but not defined: %s\n", arg)
+			}
 			return nil, err
 		}
 		if fs.NArg() == 0 {
