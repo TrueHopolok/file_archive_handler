@@ -72,7 +72,7 @@ func HandleDeadSpace(deadRate float64) {
 	} else if deadRate > 0.3 {
 		fmt.Printf(`
 
-Dead space rate against usable space is %2.3f%%
+Dead space takes up %2.3f%% of the total archive size
 Be aware that insertion and deletion may cause compact operation to automatically trigger`, deadRate*100)
 	}
 }
