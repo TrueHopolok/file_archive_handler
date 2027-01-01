@@ -1,8 +1,7 @@
 High priority:
 
-1. [BUG] Fix Add function to be able to store directories
-2. [TEST] Add modification interruption tests
-3. [FEAT] Add saving as RAW if compression performs poorly
+1. [TEST] Add modification interruption tests
+2. [FEAT] Add saving as RAW if compression performs poorly
 
 Medium priority:
 

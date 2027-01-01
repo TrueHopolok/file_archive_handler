@@ -91,6 +91,12 @@ func (c AddCommand) Execute() {
 	defer func() {
 		cmdutil.AssertFileClose(logger, "entry file", file.Close())
 	}()
+	// Fixes os.Open and empty folder bug
+	info, err := file.Stat()
+	cmdutil.AssertFileOpen(logger, "entry file", true, err)
+	if info.IsDir() {
+		cmdutil.AssertFileOpen(logger, "entry file", true, errors.New("file is a dir"))
+	}
 	logger = logger.With("file", filePath)
 
 	// Get name if it was given
