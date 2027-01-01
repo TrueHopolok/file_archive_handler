@@ -1,7 +1,6 @@
 High priority:
 
-1. [TEST] Add modification interruption tests
-2. [FEAT] Add saving as RAW if compression performs poorly
+1. [FEAT] Add saving as RAW if compression performs poorly
 
 Medium priority:
 
